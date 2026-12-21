@@ -80,3 +80,16 @@ https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-co
 
 WHO's Global Health Observatory provides country health indicators and an OData API. A future health-data connector should use the current API and preserve indicator-specific notes and country consultation caveats:
 https://www.who.int/data/gho/info/gho-odata-api
+
+
+## OpenStreetMap submarine communication lines
+
+WorldTrace offers an optional Overpass API query for OpenStreetMap ways tagged as submarine communication lines. The query uses the documented OSM tags \`communication=line\` with \`submarine=yes\`, \`location=underwater\`, or \`seamark:type=cable_submarine\`. Returned features are drawn as community-mapped route geometry and labeled as incomplete coverage. They must not be treated as a complete cable inventory, an authoritative route source, or a source for operational status.
+
+- OpenStreetMap telecom mapping guidance: https://wiki.openstreetmap.org/wiki/Telecoms
+- \`submarine=yes\` tagging: https://wiki.openstreetmap.org/wiki/Key:submarine
+- \`communication=line\` tagging: https://wiki.openstreetmap.org/wiki/Tag:communication%3Dline
+- OpenStreetMap copyright and ODbL attribution: https://www.openstreetmap.org/copyright
+- Overpass API: https://wiki.openstreetmap.org/wiki/Overpass_API
+
+The map must display OpenStreetMap contributor attribution whenever this layer is visible. Query results are transient and are not silently persisted or redistributed as a separate static dataset.
