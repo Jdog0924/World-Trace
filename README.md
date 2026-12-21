@@ -1,50 +1,38 @@
 # WorldTrace
 
-WorldTrace is an interactive atlas for exploring the public physical infrastructure behind global connectivity.
+WorldTrace is an early-stage public-infrastructure exploration atlas. It combines an interactive orthographic globe, approximate city reference points, Natural Earth land outlines, and a local GeoJSON import workflow.
 
-## Current build
+## Current capabilities
 
-The first browser experience is available in `index.html`:
-
-- Interactive globe with pointer-based rotation and zoom.
-- Selectable city-level reference points and a searchable location list.
-- Responsive layout with keyboard-accessible controls and a reduced-motion preference.
-- Explicit status labels for infrastructure layers that are not yet backed by verified datasets.
-- No analytics, accounts, external fonts, third-party embeds, or network requests in the current prototype.
-
-The city coordinates are approximate orientation references only. They are not data-center, cable landing, exchange, or other facility coordinates. The globe does not display live traffic or private network connections.
+- Drag, wheel, keyboard, and button controls for globe rotation and zoom.
+- City reference points with approximate coordinates and city-level confidence labels.
+- Generalized Natural Earth 1:110m land outlines for geographic orientation.
+- Local GeoJSON import for Point, MultiPoint, LineString, and MultiLineString features.
+- Layer toggles for submarine cables, landing stations, data centers, internet exchanges, and other imported features.
+- Required source and license metadata for imports, plus optional source URL and update date.
+- Local-only import storage, GeoJSON export, and clear controls.
+- Copy coordinates and shareable view links.
+- Keyboard focus, reduced-motion support, and mobile layout.
 
 ## Data integrity
 
-WorldTrace will not invent infrastructure locations or routes. Each real infrastructure layer must include its source, license, attribution, publication or retrieval date, geographic precision, and confidence. Approximate geometry must be labeled as approximate. See [DATA_SOURCES.md](DATA_SOURCES.md).
+No authoritative infrastructure dataset is bundled. Infrastructure layers display only data imported by the user. Imported records are labelled user-supplied and unverified. City coordinates are approximate references, not facility locations. Natural Earth coastlines are generalized, public-domain outlines, not infrastructure or navigation data.
 
-## Planned infrastructure layers
-
-- Submarine cable systems and documented route geometry.
-- Cable landing stations with source-backed locations and precision labels.
-- Data centers and internet exchanges where redistribution and location accuracy permit.
-- Search, filtering, region comparisons, and dataset update history.
-
-A layer stays unavailable until its dataset has been reviewed. The current city-reference layer is a navigation aid, not an infrastructure dataset.
+GeoJSON imports must use WGS84 longitude/latitude and a FeatureCollection with up to 300 features, 12,000 coordinates, and a 2 MB file size. Supported geometries are Point, MultiPoint, LineString, and MultiLineString. A source name and license field are required. The browser validates and stores normalized data locally; files are not uploaded.
 
 ## Development
 
-No build step or runtime dependencies are required. Open `index.html` in a modern browser.
+No package install or build step is required. Open `index.html` in a modern browser or deploy the static project to Vercel.
 
-Run the automated source and JavaScript syntax checks with:
+Run checks:
 
 ```sh
-npm test
+node --check app.js
+node tests/smoke.mjs
 ```
 
-## Deployment
+## Privacy and legal notes
 
-The repository is connected to the `world-trace` Vercel project. It is configured as a static site with security response headers. Preview and production deployments are built from Git commits.
+The app does not use analytics, advertising trackers, third-party fonts, or external map tiles. It loads the Natural Earth outline JSON from the same site. Imported GeoJSON remains in browser localStorage until exported or cleared.
 
-## Scope and limitations
-
-WorldTrace is an educational public-infrastructure exploration project. It is not a network monitoring, routing, security reconnaissance, or operational planning tool. It does not collect user location or other personal information in this prototype.
-
-## License
-
-No software license has been selected yet. Until one is added, do not assume this repository grants permission to redistribute or reuse its contents.
+The privacy, terms, and storage pages are prototype notices, not legal advice. Operator contact details and jurisdiction-specific legal review are still required before a commercial launch. The repository's code license remains to be selected before public distribution.
