@@ -198,5 +198,5 @@ $("osm-cables").addEventListener("change",e=>{state.showOSMCables=e.target.check
 $("load-osm-cables").addEventListener("click",loadOSMCables);
 Object.keys(LABEL).forEach(k=>$(k).addEventListener("change",e=>{state.layers[k]=e.target.checked;draw();}));
 $("import-button").addEventListener("click",()=>$("import-file").click());$("import-file").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];handleImport(f);e.target.value="";});$("export-data").addEventListener("click",exportDataset);$("clear-data").addEventListener("click",clearDataset);
-state.dataset=loadDataset();readView();renderList();selectCity("lon",false);summary();draw();loadLand();selectMetric(state.metricKey);loadCountryMetrics();
+state.dataset=loadDataset();readView();renderList();selectCity("lon",false);summary();draw();loadLand();selectMetric(state.metricKey);
 })();
