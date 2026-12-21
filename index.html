@@ -28,6 +28,41 @@
 <div class="layer"><label for="centers"><input id="centers" type="checkbox" checked>Data centers</label><small id="count-centers">0</small></div>
 <div class="layer"><label for="exchanges"><input id="exchanges" type="checkbox" checked>Internet exchanges</label><small id="count-exchanges">0</small></div>
 <div class="layer"><label for="other"><input id="other" type="checkbox" checked>Other imported features</label><small id="count-other">0</small></div></div>
+<section class="data-explorer" aria-label="Global population and development data">
+<div class="section-label">Global data layers</div>
+<label class="metric-label" for="metric-select">Explore a country indicator</label>
+<select id="metric-select" class="metric-select">
+<optgroup label="Population and age">
+<option value="population">Total population</option>
+<option value="density">Population density</option>
+<option value="age014">Population ages 0–14</option>
+<option value="age1564">Population ages 15–64</option>
+<option value="age65">Population ages 65+</option>
+</optgroup>
+<optgroup label="Wealth and living standards">
+<option value="gdp">GDP per capita (current US$)</option>
+<option value="poverty">Poverty headcount (latest reported)</option>
+</optgroup>
+<optgroup label="Health">
+<option value="life">Life expectancy at birth</option>
+<option value="healthSpend">Health expenditure per person</option>
+</optgroup>
+<optgroup label="Connectivity">
+<option value="internet">Individuals using the internet</option>
+</optgroup>
+<optgroup label="Additional demographic research">
+<option value="religion">Religion composition (Pew dataset)</option>
+<option value="ethnicity">Ethnicity (country-specific sources)</option>
+<option value="race">Race (country-specific sources)</option>
+</optgroup>
+</select>
+<label class="data-toggle" for="country-dots"><input id="country-dots" type="checkbox" checked> Show country data dots</label>
+<button class="control-button data-load" id="load-metrics" type="button">Load global data</button>
+<div id="metric-status" class="metric-status" role="status" aria-live="polite">Country indicators load from the World Bank when requested.</div>
+<div id="metric-legend" class="metric-legend" aria-label="Map color legend"><span class="legend-low">Lower</span><i></i><span class="legend-high">Higher</span></div>
+<p class="metric-note">Each dot marks a country's World Bank reference point, usually its capital. Dot size reflects population; color reflects the selected indicator. It is not a population grid or a precise within-country distribution.</p>
+<p class="metric-source">Source: <a href="https://data.worldbank.org/" target="_blank" rel="noopener noreferrer">World Bank Open Data</a>. Values use each country's latest available observation, so years can differ.</p>
+</section>
 <div><div class="section-label">Locations and imported records</div><div class="place-list" id="place-list" aria-label="City and imported locations"></div></div>
 <details class="import-panel"><summary>Import public GeoJSON</summary><div class="import-content"><p class="import-help">Import a WGS84 GeoJSON FeatureCollection with Point, MultiPoint, LineString, or MultiLineString geometry. The file is processed in this browser and is never uploaded. Importing replaces the previous local dataset. Imported records are user-supplied and are not independently verified.</p><div class="import-field"><label for="import-category">Default category when a feature has no category property</label><select id="import-category"><option value="other">Other / unclassified</option><option value="cables">Submarine cables</option><option value="landing">Landing stations</option><option value="centers">Data centers</option><option value="exchanges">Internet exchanges</option></select></div><div class="import-field"><label for="import-source">Dataset source name</label><input id="import-source" type="text" maxlength="160" placeholder="Source or provider name" required></div><div class="import-field"><label for="import-license">Dataset license or terms</label><input id="import-license" type="text" maxlength="160" placeholder="e.g. Public domain or CC BY 4.0" required></div><div class="import-field"><label for="import-url">Source URL (optional)</label><input id="import-url" type="url" maxlength="500" placeholder="https://example.org/dataset"></div><div class="import-field"><label for="import-updated">Dataset updated date (optional)</label><input id="import-updated" type="date"></div><input id="import-file" type="file" accept=".geojson,.json,application/geo+json,application/json" hidden><div class="import-actions"><button class="control-button" id="import-button" type="button">Choose GeoJSON</button><button class="control-button" id="export-data" type="button" disabled>Export data</button><button class="control-button" id="clear-data" type="button" disabled>Clear data</button></div><div class="import-status" id="import-status" aria-live="polite" aria-atomic="true"></div><div class="import-summary" id="import-summary">No user dataset imported.</div></div></details>
 <section class="detail" aria-live="polite" aria-atomic="true">
