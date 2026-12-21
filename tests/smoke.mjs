@@ -1,26 +1,53 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
-const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-assert.equal(scripts.length, 1, "Expected one inline application script");
-assert.doesNotThrow(() => new Function(scripts[0][1]), "Inline JavaScript must parse");
+const root = new URL("../", import.meta.url);
+const html = await readFile(new URL("index.html", root), "utf8");
+const css = await readFile(new URL("styles.css", root), "utf8");
+const js = await readFile(new URL("app.js", root), "utf8");
+const land = JSON.parse(await readFile(new URL("data/land-110m.json", root), "utf8"));
+const vercel = JSON.parse(await readFile(new URL("vercel.json", root), "utf8"));
 
-for (const id of [
-  "globe", "search", "place-list", "cities", "cables", "landing",
-  "centers", "exchanges", "detail-title", "detail-lat", "detail-lon",
-  "zoom-in", "zoom-out", "reset-view"
-]) {
-  assert.match(html, new RegExp('id="' + id + '"'), "Missing required UI element: " + id);
+assert.match(html, /name="description"/);
+assert.match(html, /property="og:image"/);
+assert.match(html, /rel="icon"/);
+assert.match(html, /href="\/styles\.css"/);
+assert.match(html, /src="\/app\.js"/);
+assert.doesNotMatch(html, /<script\s*>|<style/);
+assert.doesNotMatch(html, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
+
+const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+assert.equal(ids.length, new Set(ids).size, "Static IDs must be unique");
+assert.doesNotThrow(() => new Function(js), "App JavaScript must parse");
+
+for (const name of ["geometry","validateDataset","handleImport","exportDataset","drawLand","drawImported","nearestImported"]) {
+  assert.ok(js.includes("function " + name), name);
 }
+assert.match(js, /addEventListener\("keydown"/);
+assert.match(js, /addEventListener\("pointerdown"/);
+assert.match(js, /credentials:"same-origin"/);
+assert.match(js, /worldtrace:import:v1/);
+assert.match(js, /2\*1024\*1024/);
+assert.match(js, /12000/);
+assert.match(js, /features.length>300/);
+assert.doesNotMatch(js, /XMLHttpRequest|WebSocket|\beval\s*\(/);
+assert.doesNotMatch(js, /fetch\(["']https?:/);
 
-assert.match(html, /pointerdown/);
-assert.match(html, /pointermove/);
-assert.match(html, /pointerup/);
-assert.match(html, /addEventListener\("wheel"/);
-assert.match(html, /prefers-reduced-motion/);
-assert.match(html, /City-level/);
-assert.match(html, /not a facility or cable landing location/i);
-assert.doesNotMatch(html, /fonts\.googleapis\.com|fonts\.gstatic\.com/i);
-assert.doesNotMatch(scripts[0][1], /\b(fetch|XMLHttpRequest|WebSocket)\b/);
+for (const id of ["import-file","import-source","import-license","copy-coordinates","copy-view"]) {
+  assert.match(html, new RegExp('id="' + id + '"'));
+}
+for (const id of ["cables","landing","centers","exchanges","other"]) {
+  assert.match(html, new RegExp('id="' + id + '" type="checkbox" checked'));
+}
+assert.match(css, /prefers-reduced-motion/);
+assert.match(css, /:focus-visible/);
+assert.doesNotMatch(css, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
+assert.equal(land.source, "Natural Earth 1:110m land polygons");
+assert.ok(Array.isArray(land.rings) && land.rings.length > 0);
+assert.match(JSON.stringify(vercel), /Content-Security-Policy/);
+
+for (const path of ["privacy.html","terms.html","cookie-policy.html","favicon.svg","og-image.svg","data/README.md"]) {
+  const content = await readFile(new URL(path, root), "utf8");
+  assert.ok(content.length > 20, path + " must exist");
+}
 console.log("WorldTrace source checks passed.");
