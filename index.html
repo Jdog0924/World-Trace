@@ -17,7 +17,7 @@
 <div class="globe-hint">Drag or use arrow keys to rotate · Scroll or use + / − to zoom</div>
 <div class="globe-controls" aria-label="Globe controls"><button class="icon-button" id="zoom-out" type="button" aria-label="Zoom out">−</button><button class="icon-button" id="zoom-in" type="button" aria-label="Zoom in">+</button><button class="control-button" id="reset-view" type="button">Reset view</button><button class="control-button" id="copy-view" type="button">Copy view link</button></div>
 </div>
-<div class="globe-legend"><span><i class="legend-dot"></i>City reference point</span><span><i class="legend-line"></i>Coordinate grid</span><span id="land-status"><i class="legend-land"></i>Land outline loading</span><span>Not a live network map</span></div>
+<div class="globe-legend"><span><i class="legend-dot"></i>City reference point</span><span><i class="legend-line"></i>Coordinate grid</span><span id="land-status"><i class="legend-land"></i>Land outline loading</span><span><i class="legend-line"></i>Imported route geometry</span><span>Not a live network map</span></div>
 </div>
 <aside class="side-panel" aria-label="Map controls and location details">
 <div class="search-wrap"><label for="search">Find a place</label><input class="search" id="search" type="search" placeholder="Search cities..." autocomplete="off"></div>
@@ -58,7 +58,7 @@
 </select>
 <label class="data-toggle" for="country-dots"><input id="country-dots" type="checkbox" checked> Show country data dots</label>
 <button class="control-button data-load" id="load-metrics" type="button">Load global data</button>
-<div id="metric-status" class="metric-status" role="status" aria-live="polite">Country indicators load from the World Bank when requested.</div>
+<div id="metric-status" class="metric-status" role="status" aria-live="polite">Loading the latest available World Bank country indicators…</div>
 <div id="metric-legend" class="metric-legend" aria-label="Map color legend"><span class="legend-low">Lower</span><i></i><span class="legend-high">Higher</span></div>
 <p class="metric-note">Each dot marks a country's World Bank reference point, usually its capital. Dot size reflects population; color reflects the selected indicator. It is not a population grid or a precise within-country distribution.</p>
 <p class="metric-source">Source: <a href="https://data.worldbank.org/" target="_blank" rel="noopener noreferrer">World Bank Open Data</a>. Values use each country's latest available observation, so years can differ.</p>
