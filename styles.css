@@ -128,3 +128,6 @@ button{touch-action:manipulation}
 .country-place span{display:block}
 .place-list .place{min-width:0}
 @media(max-width:760px){.data-explorer{grid-column:1/-1}}
+
+.osm-panel{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.osm-panel .data-load{width:100%;min-height:38px;white-space:nowrap}
