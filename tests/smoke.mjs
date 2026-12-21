@@ -31,7 +31,7 @@ assert.match(js, /2\*1024\*1024/);
 assert.match(js, /12000/);
 assert.match(js, /features.length>300/);
 assert.doesNotMatch(js, /XMLHttpRequest|WebSocket|\beval\s*\(/);
-assert.doesNotMatch(js, /fetch\(["']https?:/);
+assert.doesNotMatch(js, /fetch\(["']https?:\/\/(?!api\.worldbank\.org|overpass-api\.de)/, "Only approved public data hosts may be fetched.");
 
 for (const id of ["import-file","import-source","import-license","copy-coordinates","copy-view"]) {
   assert.match(html, new RegExp('id="' + id + '"'));
