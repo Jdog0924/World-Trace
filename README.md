@@ -34,7 +34,7 @@ node tests/smoke.mjs
 
 ## Privacy and legal notes
 
-The app does not use analytics, advertising trackers, third-party fonts, or external map tiles. It loads Natural Earth outlines from the same site. Optional World Bank country indicators are fetched directly from api.worldbank.org after an explicit user action; those public-data responses are held in memory and are not stored. Imported GeoJSON remains in browser localStorage until exported or cleared.
+The app does not use analytics, advertising trackers, third-party fonts, or external map tiles. It loads Natural Earth outlines from the same site. World Bank country indicators and OpenStreetMap cable geometry are requested directly from their public APIs only after the user selects the corresponding load action; returned data is held in memory and is not stored. These services may receive the visitor's IP address and request metadata. Imported GeoJSON remains in browser localStorage until exported or cleared.
 
 The privacy, terms, and storage pages are prototype notices, not legal advice. Operator contact details and jurisdiction-specific legal review are still required before a commercial launch. The repository's code license remains to be selected before public distribution.
 
