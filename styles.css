@@ -11,9 +11,10 @@ a{color:var(--accent)}
 .skip:focus{left:8px}
 .topbar{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;gap:20px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
-.brand-mark{width:30px;height:30px;border:1px solid var(--accent);border-radius:50%;display:grid;place-items:center;color:var(--accent);font-size:13px;font-weight:700}
-.brand-name{font-size:14px;letter-spacing:.16em;font-weight:700}
-.brand-sub{font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.brand>span:last-child{display:grid;gap:3px;min-width:0}
+.brand-mark{width:30px;height:30px;flex:0 0 30px;aspect-ratio:1/1;border:1px solid var(--accent);border-radius:50%;display:grid;place-items:center;color:var(--accent);font-size:13px;font-weight:700}
+.brand-name{display:block;font-size:14px;letter-spacing:.16em;font-weight:700;line-height:1.15}
+.brand-sub{display:block;font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;line-height:1.2}
 .top-right{display:flex;align-items:center;gap:18px;color:var(--muted);font-size:12px}
 .status{display:inline-flex;align-items:center;gap:7px}
 .status:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent-2)}
@@ -30,7 +31,7 @@ h1{font-size:clamp(26px,3vw,38px);line-height:1.1;letter-spacing:-.04em;margin:7
 .panel-head h2,.side-panel h2,.below-panel h2{font-size:13px;font-weight:650;margin:0;letter-spacing:.01em}
 .panel-meta{font-size:11px;color:var(--muted)}
 .globe-stage{position:relative;min-height:510px;display:grid;place-items:center;background:#0d171b;overflow:hidden}
-#globe{display:block;width:min(100%,720px);height:auto;max-height:590px;touch-action:none;cursor:grab}
+#globe{display:block;width:min(100%,590px);height:auto;aspect-ratio:1/1;max-height:none;flex:none;touch-action:none;cursor:grab}
 #globe.dragging{cursor:grabbing}
 .globe-hint{position:absolute;bottom:15px;left:18px;color:var(--dim);font-size:11px;pointer-events:none}
 .globe-controls{position:absolute;right:16px;bottom:14px;display:flex;gap:6px}
