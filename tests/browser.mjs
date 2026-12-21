@@ -112,6 +112,35 @@ try {
   await page.locator("#osm-status").filter({ hasText: "1 mapped line features loaded" }).waitFor();
   assert.equal(await page.locator("#count-osm-cables").textContent(), "1");
 
+  await page.locator("#reset-view").click();
+  await page.locator("#import-source").fill("WorldTrace browser fixture");
+  await page.locator("#import-license").fill("Test fixture only");
+  await page.locator("#import-category").selectOption("cables");
+  await page.locator("#import-file").setInputFiles({
+    name: "test-cable.geojson",
+    mimeType: "application/geo+json",
+    buffer: Buffer.from(JSON.stringify({
+      type: "FeatureCollection",
+      features: [{
+        type: "Feature",
+        properties: { name: "Test cable route", category: "cables" },
+        geometry: { type: "LineString", coordinates: [[-18, 4.5], [-4, 4.5]] }
+      }]
+    }))
+  });
+  await page.locator("#import-status").filter({ hasText: "Imported 1 features locally" }).waitFor();
+  const globeBox = await page.locator("#globe").boundingBox();
+  await page.mouse.click(globeBox.x + globeBox.width / 2, globeBox.y + globeBox.height / 2);
+  assert.equal(await page.locator("#detail-title").textContent(), "Test cable route", "A visible imported route should be selectable directly on the globe.");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.locator("#export-data").click()
+  ]);
+  assert.equal(download.suggestedFilename(), "worldtrace-import.geojson");
+  page.on("dialog", (dialog) => dialog.accept());
+  await page.locator("#clear-data").click();
+  await page.locator("#import-summary").filter({ hasText: "No user dataset imported" }).waitFor();
+
   assert.deepEqual(pageErrors, [], "WorldTrace must not throw browser runtime errors.");
   console.log("WorldTrace browser checks passed: globe controls, city search, opt-in World Bank data, country selection, and OpenStreetMap layer.");
 } finally {
