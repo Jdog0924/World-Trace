@@ -93,3 +93,12 @@ WorldTrace offers an optional Overpass API query for OpenStreetMap ways tagged a
 - Overpass API: https://wiki.openstreetmap.org/wiki/Overpass_API
 
 The map must display OpenStreetMap contributor attribution whenever this layer is visible. Query results are transient and are not silently persisted or redistributed as a separate static dataset.
+
+
+## OpenStreetMap submarine cable overlay
+
+The optional cable overlay queries the OpenStreetMap Overpass API for mapped ways tagged as submarine communication cables. It is requested only after the visitor selects the load button. Coverage is incomplete and the result is not a complete inventory of global cable systems. Map data attribution is shown in the interface. OpenStreetMap data is available under the Open Database License (ODbL); review the current terms before redistribution or derived commercial use.
+
+- Overpass API: https://overpass-api.de/
+- OpenStreetMap copyright and attribution: https://www.openstreetmap.org/copyright
+- OpenStreetMap ODbL: https://www.openstreetmap.org/copyright
