@@ -47,6 +47,13 @@ assert.ok(Array.isArray(land.rings) && land.rings.length > 0);
 assert.match(JSON.stringify(vercel), /Content-Security-Policy/);
 assert.match(JSON.stringify(vercel), /overpass-api\\.de/);
 assert.doesNotMatch(JSON.stringify(vercel), /unsafe-inline/);
+assert.match(JSON.stringify(vercel), /connect-src 'self' https:\/\/api\.worldbank\.org/);
+
+const privacy = await readFile(new URL("privacy.html", root), "utf8");
+const storageNotice = await readFile(new URL("cookie-policy.html", root), "utf8");
+assert.match(privacy, /api\.worldbank\.org/);
+assert.match(privacy, /IP address/);
+assert.match(storageNotice, /held in memory/);
 
 for (const path of ["privacy.html","terms.html","cookie-policy.html","favicon.svg","og-image.svg","data/README.md"]) {
   const content = await readFile(new URL(path, root), "utf8");
