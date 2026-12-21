@@ -51,4 +51,14 @@ for (const path of ["privacy.html","terms.html","cookie-policy.html","favicon.sv
   const content = await readFile(new URL(path, root), "utf8");
   assert.ok(content.length > 20, path + " must exist");
 }
+
+assert.match(html, /id="metric-select"/);
+assert.match(html, /id="country-dots"/);
+assert.match(js, /function loadCountryMetrics/);
+assert.match(js, /function drawCountryDots/);
+assert.match(js, /api\.worldbank\.org/);
+assert.match(js, /credentials:"omit"/);
+assert.match(js, /There is no single globally comparable race or ethnicity dataset/);
+assert.match(js, /Pew Research Center publishes estimates/);
+
 console.log("WorldTrace source checks passed.");
