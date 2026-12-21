@@ -36,3 +36,14 @@ node tests/smoke.mjs
 The app does not use analytics, advertising trackers, third-party fonts, or external map tiles. It loads the Natural Earth outline JSON from the same site. Imported GeoJSON remains in browser localStorage until exported or cleared.
 
 The privacy, terms, and storage pages are prototype notices, not legal advice. Operator contact details and jurisdiction-specific legal review are still required before a commercial launch. The repository's code license remains to be selected before public distribution.
+
+
+## Current data layers
+
+The globe currently supports city reference points, locally imported GeoJSON infrastructure features, and a World Bank country-indicator explorer. The country layer includes population, population density, age bands, GDP per capita, poverty, life expectancy, health expenditure, and internet use. It loads the latest available observation per country; observation years vary and are displayed in country details.
+
+Country dots are anchored to World Bank country reference coordinates, commonly capital locations. Dot size is a population cue, not a gridded population distribution. The map does not infer cable paths or private network links.
+
+Religion, race, and ethnicity are included as research categories but are not presented as complete global datasets. Pew's global religious estimates are available for 201 countries and territories for 2010 and 2020, but its downloadable data requires an account and reuse terms must be checked. Race and ethnicity definitions differ substantially between national statistical systems, so any future layer must retain country-specific definitions and source dates.
+
+See [DATA_SOURCES.md](DATA_SOURCES.md) for indicator codes, source links, licensing notes, and data limitations.
