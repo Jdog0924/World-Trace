@@ -43,7 +43,7 @@ The privacy, terms, and storage pages are prototype notices, not legal advice. O
 
 The globe currently supports city reference points, locally imported GeoJSON infrastructure features, and a World Bank country-indicator explorer. The country layer includes population, population density, age bands, GDP per capita, poverty, life expectancy, health expenditure, and internet use. It loads the latest available observation per country; observation years vary and are displayed in country details.
 
-Country dots are anchored to World Bank country reference coordinates, commonly capital locations. Dot size is a population cue, not a gridded population distribution. The map does not infer cable paths or private network links.
+Country dots are anchored to World Bank country reference coordinates, commonly capital locations. Dot size is a population cue, not a gridded population distribution. The map does not infer cable paths or private network links. An optional OpenStreetMap layer can display community-mapped submarine communication lines, with incomplete coverage clearly labeled and ODbL attribution shown.
 
 Religion, race, and ethnicity are included as research categories but are not presented as complete global datasets. Pew's global religious estimates are available for 201 countries and territories for 2010 and 2020, but its downloadable data requires an account and reuse terms must be checked. Race and ethnicity definitions differ substantially between national statistical systems, so any future layer must retain country-specific definitions and source dates.
 
