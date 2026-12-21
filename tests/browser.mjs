@@ -136,7 +136,7 @@ try {
       ]
     }))
   });
-  await page.locator("#import-status").filter({ hasText: "Imported 1 features locally" }).waitFor();
+  await page.locator("#import-status").filter({ hasText: "Imported 2 features locally" }).waitFor();
   assert.equal(await page.locator("#cables").isChecked(), true, "Imported categories should be enabled automatically.");
   await page.locator(".imported-place").nth(1).click();
   assert.equal(await page.locator("#detail-title").textContent(), "Test anchor");
