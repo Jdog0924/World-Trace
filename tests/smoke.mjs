@@ -53,7 +53,7 @@ const privacy = await readFile(new URL("privacy.html", root), "utf8");
 const storageNotice = await readFile(new URL("cookie-policy.html", root), "utf8");
 assert.match(privacy, /api\.worldbank\.org/);
 assert.match(privacy, /IP address/);
-assert.match(privacy, /overpass-api\\.de/);
+assert.match(privacy, /overpass-api\.de/);
 assert.match(storageNotice, /OpenStreetMap cable data/);
 assert.match(storageNotice, /held in memory/);
 
@@ -65,6 +65,9 @@ for (const path of ["privacy.html","terms.html","cookie-policy.html","favicon.sv
 assert.match(html, /id="metric-select"/);
 assert.match(html, /id="country-dots"/);
 assert.match(js, /function loadCountryMetrics/);
+assert.match(js, /addEventListener\("click",loadCountryMetrics/);
+const startup = js.slice(js.lastIndexOf("state.dataset="));
+assert.doesNotMatch(startup, /loadCountryMetrics\(\)/, "World Bank requests must require an explicit user action.");
 assert.match(js, /function drawCountryDots/);
 assert.match(js, /function loadOSMCables/);
 assert.match(js, /overpass-api\.de\/api\/interpreter/);
