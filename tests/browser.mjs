@@ -113,6 +113,7 @@ try {
   assert.equal(await page.locator("#count-osm-cables").textContent(), "1");
 
   await page.locator("#reset-view").click();
+  await page.locator(".import-panel summary").click();
   await page.locator("#import-source").fill("WorldTrace browser fixture");
   await page.locator("#import-license").fill("Test fixture only");
   await page.locator("#import-category").selectOption("cables");
