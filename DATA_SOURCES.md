@@ -32,3 +32,51 @@ Do not infer missing routes or facility positions. Keep uncertain records out of
 ## Planned review
 
 Potential sources will be evaluated individually before integration. The presence of a public map or webpage does not automatically grant permission to copy its dataset, geometry, or imagery.
+
+
+## Global country indicators
+
+WorldTrace's global data explorer requests country metadata and indicator observations from the World Bank API at runtime. Requests are anonymous, read-only, and made directly from the visitor's browser. No API key or user account is required.
+
+The current indicator catalog includes:
+
+| Topic | Indicator | World Bank code |
+|---|---|---|
+| Total population | Population, total | \`SP.POP.TOTL\` |
+| Population density | Population density (people per sq. km of land area) | \`EN.POP.DNST\` |
+| Age | Population ages 0–14 (% of total) | \`SP.POP.0014.TO.ZS\` |
+| Age | Population ages 15–64 (% of total) | \`SP.POP.1564.TO.ZS\` |
+| Age | Population ages 65+ (% of total) | \`SP.POP.65UP.TO.ZS\` |
+| Wealth | GDP per capita (current US$) | \`NY.GDP.PCAP.CD\` |
+| Poverty | Poverty headcount ratio at $3.00 a day (2021 PPP) | \`SI.POV.DDAY\` |
+| Health | Life expectancy at birth | \`SP.DYN.LE00.IN\` |
+| Health | Current health expenditure per capita (current US$) | \`SH.XPD.CHEX.PC.CD\` |
+| Connectivity | Individuals using the Internet (% of population) | \`IT.NET.USER.ZS\` |
+
+The interface uses each country's latest non-empty observation. The observation year can differ by country and indicator and is shown in the selected country profile. Missing observations remain missing. Dot positions use World Bank country reference coordinates, commonly the capital, and are not population-density raster cells.
+
+Source documentation:
+- World Bank API query guide: https://datahelpdesk.worldbank.org/knowledgebase/articles/898599-indicator-api-queries
+- World Bank API basic calls: https://datahelpdesk.worldbank.org/knowledgebase/articles/898581
+- World Bank data comparability limitations: https://datatopics.worldbank.org/world-development-indicators/sources-and-methods.html
+
+## Religion, race, and ethnicity
+
+Pew Research Center's global religious composition estimates cover 201 countries and territories for 2010 and 2020, drawing on more than 2,700 sources. Its downloadable workbook requires a Pew account and its use terms must be reviewed before redistribution or integration. WorldTrace links to the dataset but does not scrape the interactive table or fabricate missing values:
+https://www.pewresearch.org/dataset/dataset-of-global-religious-composition-estimates-for-2010-and-2020/
+
+Race and ethnicity categories are not defined or collected consistently across countries. WorldTrace will not publish a misleading global ranking or infer individual identity. Any future country-level layer must identify the national statistical authority, source year, local definition, categories, coverage, and comparability limitations for every country. These layers must remain visibly distinct from the World Bank indicators.
+
+## Infrastructure routes and licensing
+
+TeleGeography explains that its underlying geocoded submarine cable route and landing-point data is available under an annual license. Public visibility of its map does not grant permission to copy its route dataset. WorldTrace therefore accepts properly licensed GeoJSON imports and does not draw guessed cable paths:
+https://www2.telegeography.com/submarine-cable-faqs-frequently-asked-questions
+
+PeeringDB provides a public, community-maintained interconnection database and API documentation:
+https://www.peeringdb.com/apidocs/
+
+Natural Earth country boundaries and land outlines are public-domain geographic context:
+https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/
+
+WHO's Global Health Observatory provides country health indicators and an OData API. A future health-data connector should use the current API and preserve indicator-specific notes and country consultation caveats:
+https://www.who.int/data/gho/info/gho-odata-api
