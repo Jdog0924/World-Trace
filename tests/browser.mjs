@@ -80,6 +80,18 @@ await page.route("https://overpass-api.de/api/interpreter", async (route) => {
 
 try {
   await page.goto("http://127.0.0.1:" + address.port, { waitUntil: "networkidle" });
+  assert.equal(await page.locator(".brand-name").textContent(), "WORLD TRACE");
+  assert.equal(await page.locator(".brand-sub").textContent(), "GLOBAL CONNECTIVITY ATLAS");
+  const globeSize = await page.locator("#globe").evaluate((canvas) => {
+    const rect = canvas.getBoundingClientRect();
+    return { width: rect.width, height: rect.height };
+  });
+  assert.ok(Math.abs(globeSize.width - globeSize.height) <= 1, "The globe canvas must remain circular.");
+  await page.setViewportSize({ width: 375, height: 812 });
+  const mobileWidth = await page.evaluate(() => ({ viewport: window.innerWidth, content: document.documentElement.scrollWidth }));
+  assert.ok(mobileWidth.content <= mobileWidth.viewport, "The mobile layout must not scroll horizontally.");
+  await page.setViewportSize({ width: 1280, height: 800 });
+
   assert.equal(worldBankRequests, 0, "World Bank data must not load before user action.");
 
   await page.locator("#zoom-in").click();
