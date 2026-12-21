@@ -138,6 +138,7 @@ try {
   });
   await page.locator("#import-status").filter({ hasText: "Imported 2 features locally" }).waitFor();
   assert.equal(await page.locator("#cables").isChecked(), true, "Imported categories should be enabled automatically.");
+  await page.locator("#search").fill("");
   await page.locator(".imported-place").nth(1).click();
   assert.equal(await page.locator("#detail-title").textContent(), "Test anchor");
   const globeBox = await page.locator("#globe").boundingBox();
