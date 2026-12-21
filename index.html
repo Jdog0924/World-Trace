@@ -1,100 +1,8 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101b20">
-<meta name="description" content="Explore the geography of global connectivity with WorldTrace, an interactive globe and source-aware infrastructure atlas.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="WorldTrace | The geography of global connectivity">
-<meta property="og:description" content="Explore global connectivity through a source-aware, interactive globe.">
-<title>WorldTrace | Global connectivity atlas</title>
-<style>
-:root{color-scheme:dark;--ink:#e8e8df;--muted:#9ba9a5;--dim:#6e7d79;--bg:#101b20;--panel:#17262b;--panel-2:#1c3035;--line:#31464a;--accent:#8ec8b4;--accent-2:#d7a66a;--danger:#dc8b7d;--focus:#f2c98f}
-*{box-sizing:border-box}
-html{min-width:320px;background:var(--bg)}
-body{margin:0;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg)}
-button,input{font:inherit}
-button{color:inherit}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
-a{color:var(--accent)}
-.skip{position:absolute;left:-9999px;top:8px;background:var(--ink);color:var(--bg);padding:8px 12px;z-index:20}
-.skip:focus{left:8px}
-.topbar{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;gap:20px}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
-.brand-mark{width:30px;height:30px;border:1px solid var(--accent);border-radius:50%;display:grid;place-items:center;color:var(--accent);font-size:13px;font-weight:700}
-.brand-name{font-size:14px;letter-spacing:.16em;font-weight:700}
-.brand-sub{font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
-.top-right{display:flex;align-items:center;gap:18px;color:var(--muted);font-size:12px}
-.status{display:inline-flex;align-items:center;gap:7px}
-.status:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent-2)}
-main{max-width:1500px;margin:auto;padding:28px}
-.intro{display:flex;justify-content:space-between;align-items:end;gap:24px;margin:0 0 22px}
-.kicker{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:700}
-h1{font-size:clamp(26px,3vw,38px);line-height:1.1;letter-spacing:-.04em;margin:7px 0 8px;font-weight:650}
-.intro p{color:var(--muted);margin:0;max-width:650px}
-.version{color:var(--muted);font-size:11px;white-space:nowrap}
-.workspace{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:stretch}
-.globe-panel,.side-panel,.below-panel{background:var(--panel);border:1px solid var(--line);border-radius:8px}
-.globe-panel{min-width:0;overflow:hidden}
-.panel-head{height:54px;padding:0 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
-.panel-head h2,.side-panel h2,.below-panel h2{font-size:13px;font-weight:650;margin:0;letter-spacing:.01em}
-.panel-meta{font-size:11px;color:var(--muted)}
-.globe-stage{position:relative;min-height:510px;display:grid;place-items:center;background:#0d171b;overflow:hidden}
-#globe{display:block;width:min(100%,720px);height:auto;max-height:590px;touch-action:none;cursor:grab}
-#globe.dragging{cursor:grabbing}
-.globe-hint{position:absolute;bottom:15px;left:18px;color:var(--dim);font-size:11px;pointer-events:none}
-.globe-controls{position:absolute;right:16px;bottom:14px;display:flex;gap:6px}
-.icon-button,.control-button,.filter-button{border:1px solid var(--line);background:var(--panel-2);border-radius:5px;padding:7px 10px;font-size:12px;cursor:pointer}
-.icon-button:hover,.control-button:hover,.filter-button:hover{border-color:var(--accent);color:var(--accent)}
-.icon-button{width:36px;height:34px;padding:0;font-size:17px}
-.globe-legend{display:flex;gap:16px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
-.legend-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent-2);margin-right:7px}
-.legend-line{display:inline-block;width:18px;border-top:1px dashed var(--dim);margin-right:7px;vertical-align:middle}
-.side-panel{padding:18px;display:flex;flex-direction:column;gap:18px}
-.search-wrap label{display:block;font-size:11px;color:var(--muted);margin-bottom:7px}
-.search{width:100%;background:#0f1b1f;border:1px solid var(--line);border-radius:5px;padding:10px 11px;color:var(--ink)}
-.search::placeholder{color:var(--dim)}
-.section-label{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:700;margin-bottom:9px}
-.layer-list{display:grid;gap:7px}
-.layer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px;border:1px solid var(--line);border-radius:5px;background:#142227}
-.layer label{display:flex;align-items:center;gap:9px;font-size:12px;cursor:pointer}
-.layer input{accent-color:var(--accent);width:15px;height:15px}
-.layer small{font-size:9px;color:var(--dim);white-space:nowrap}
-.layer.disabled{opacity:.52}
-.place-list{display:grid;gap:4px;max-height:230px;overflow:auto}
-.place{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px;background:transparent;border:1px solid transparent;border-radius:5px;text-align:left;cursor:pointer}
-.place:hover,.place[aria-pressed="true"]{background:var(--panel-2);border-color:var(--line)}
-.place strong{font-size:12px;font-weight:600}
-.place span{font-size:10px;color:var(--muted)}
-.place .coord{font-variant-numeric:tabular-nums;color:var(--dim)}
-.detail{border-top:1px solid var(--line);padding-top:15px}
-.detail-title{font-size:18px;letter-spacing:-.02em;margin:0 0 4px}
-.detail-type{font-size:10px;text-transform:uppercase;letter-spacing:.13em;color:var(--accent-2)}
-.detail-copy{font-size:12px;color:var(--muted);margin:10px 0}
-.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.detail-cell{background:#122025;padding:9px;border-radius:4px}
-.detail-cell span{display:block;color:var(--dim);font-size:9px;text-transform:uppercase;letter-spacing:.1em}
-.detail-cell strong{display:block;font-size:11px;margin-top:3px;font-weight:600}
-.notice{border-left:2px solid var(--accent-2);padding:9px 11px;background:#202b2c;color:#c5cbc3;font-size:10px;line-height:1.5}
-.below{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
-.below-panel{padding:18px}
-.below-panel p{font-size:12px;color:var(--muted);margin:9px 0 0}
-.source-row{display:flex;justify-content:space-between;gap:15px;padding:10px 0;border-bottom:1px solid var(--line);font-size:11px}
-.source-row:last-child{border:0;padding-bottom:0}
-.source-row span{color:var(--muted)}
-.footer{display:flex;justify-content:space-between;gap:20px;padding:24px 0 10px;color:var(--dim);font-size:10px}
-@media(max-width:1000px){main{padding:22px}.workspace{grid-template-columns:minmax(0,1fr) 290px}.globe-stage{min-height:450px}}
-@media(max-width:760px){.topbar{padding:0 16px}.top-right .status{display:none}main{padding:18px 14px}.intro{display:block}.version{display:block;margin-top:12px}.workspace{grid-template-columns:1fr}.globe-stage{min-height:360px}.side-panel{display:grid;grid-template-columns:1fr 1fr;gap:16px}.search-wrap,.detail,.notice{grid-column:1/-1}.place-list{max-height:190px}.below{grid-template-columns:1fr}}
-@media(max-width:480px){.topbar{height:58px}.brand-sub{display:none}.brand-name{font-size:12px}.top-right{font-size:10px}.globe-stage{min-height:300px}.side-panel{display:flex}.globe-hint{font-size:9px;max-width:55%}.footer{display:block}.footer span{display:block;margin-top:6px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-</style>
-</head>
-<body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101f22"><meta name="description" content="Explore the geography of global connectivity with an interactive globe, sourced land outlines, city references, and locally imported public infrastructure data."><meta property="og:type" content="website"><meta property="og:title" content="WorldTrace | Global Connectivity Atlas"><meta property="og:description" content="Explore public infrastructure geography. Import sourced GeoJSON and keep your data local."><meta property="og:image" content="/og-image.svg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><title>WorldTrace | Global Connectivity Atlas</title></head><body>
 <a class="skip" href="#main">Skip to the globe</a>
 <header class="topbar">
-<a class="brand" href="#" aria-label="WorldTrace home"><span class="brand-mark">W</span><span><span class="brand-name">WORLDTRACE</span><span class="brand-sub">Global connectivity atlas</span></span></a>
-<div class="top-right"><span class="status">Exploration mode</span><span>DATASET PREVIEW 0.1</span></div>
+<a class="brand" href="/" aria-label="WorldTrace home"><span class="brand-mark">W</span><span><span class="brand-name">WORLDTRACE</span><span class="brand-sub">Global connectivity atlas</span></span></a>
+<div class="top-right"><span class="status">Exploration mode</span><span>DATASET PREVIEW 0.2</span></div>
 </header>
 <main id="main">
 <section class="intro">
@@ -103,36 +11,37 @@ h1{font-size:clamp(26px,3vw,38px);line-height:1.1;letter-spacing:-.04em;margin:7
 </section>
 <section class="workspace" aria-label="WorldTrace explorer">
 <div class="globe-panel">
-<div class="panel-head"><h2>Global view</h2><span class="panel-meta" id="view-status">City reference layer · 8 locations</span></div>
+<div class="panel-head"><h2>Global view</h2><span class="panel-meta" id="view-status" aria-live="polite">8 city references · land outlines loading</span></div>
 <div class="globe-stage">
-<canvas id="globe" width="900" height="900" role="img" aria-label="Interactive globe with approximate city reference points. Use the location list to select a city."></canvas>
-<div class="globe-hint">Drag to rotate · Scroll to zoom · Select a point for details</div>
-<div class="globe-controls" aria-label="Globe controls"><button class="icon-button" id="zoom-out" type="button" aria-label="Zoom out">−</button><button class="icon-button" id="zoom-in" type="button" aria-label="Zoom in">+</button><button class="control-button" id="reset-view" type="button">Reset view</button></div>
+<canvas id="globe" width="900" height="900" role="img" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown + -" aria-label="Interactive globe. Drag or use arrow keys to rotate, plus and minus to zoom, and select a point for details."></canvas>
+<div class="globe-hint">Drag or use arrow keys to rotate · Scroll or use + / − to zoom</div>
+<div class="globe-controls" aria-label="Globe controls"><button class="icon-button" id="zoom-out" type="button" aria-label="Zoom out">−</button><button class="icon-button" id="zoom-in" type="button" aria-label="Zoom in">+</button><button class="control-button" id="reset-view" type="button">Reset view</button><button class="control-button" id="copy-view" type="button">Copy view link</button></div>
 </div>
-<div class="globe-legend"><span><i class="legend-dot"></i>City reference point</span><span><i class="legend-line"></i>Coordinate grid</span><span>Not a live network map</span></div>
+<div class="globe-legend"><span><i class="legend-dot"></i>City reference point</span><span><i class="legend-line"></i>Coordinate grid</span><span id="land-status"><i class="legend-land"></i>Land outline loading</span><span>Not a live network map</span></div>
 </div>
 <aside class="side-panel" aria-label="Map controls and location details">
 <div class="search-wrap"><label for="search">Find a place</label><input class="search" id="search" type="search" placeholder="Search cities..." autocomplete="off"></div>
 <div><div class="section-label">Map layers</div><div class="layer-list">
-<div class="layer"><label for="cities"><input id="cities" type="checkbox" checked>City reference points</label><small>AVAILABLE</small></div>
-<div class="layer disabled"><label for="cables"><input id="cables" type="checkbox" disabled>Submarine cables</label><small>DATA NEEDED</small></div>
-<div class="layer disabled"><label for="landing"><input id="landing" type="checkbox" disabled>Landing stations</label><small>DATA NEEDED</small></div>
-<div class="layer disabled"><label for="centers"><input id="centers" type="checkbox" disabled>Data centers</label><small>DATA NEEDED</small></div>
-<div class="layer disabled"><label for="exchanges"><input id="exchanges" type="checkbox" disabled>Internet exchanges</label><small>DATA NEEDED</small></div>
-</div></div>
-<div><div class="section-label">Reference locations</div><div class="place-list" id="place-list" aria-label="City reference locations"></div></div>
+<div class="layer"><label for="cities"><input id="cities" type="checkbox" checked>City reference points</label><small id="count-cities">8</small></div>
+<div class="layer"><label for="cables"><input id="cables" type="checkbox" checked>Submarine cables</label><small id="count-cables">0</small></div>
+<div class="layer"><label for="landing"><input id="landing" type="checkbox" checked>Landing stations</label><small id="count-landing">0</small></div>
+<div class="layer"><label for="centers"><input id="centers" type="checkbox" checked>Data centers</label><small id="count-centers">0</small></div>
+<div class="layer"><label for="exchanges"><input id="exchanges" type="checkbox" checked>Internet exchanges</label><small id="count-exchanges">0</small></div>
+<div class="layer"><label for="other"><input id="other" type="checkbox" checked>Other imported features</label><small id="count-other">0</small></div></div>
+<div><div class="section-label">Locations and imported records</div><div class="place-list" id="place-list" aria-label="City and imported locations"></div></div>
+<details class="import-panel"><summary>Import public GeoJSON</summary><div class="import-content"><p class="import-help">Import a WGS84 GeoJSON FeatureCollection with Point, MultiPoint, LineString, or MultiLineString geometry. The file is processed in this browser and is never uploaded. Importing replaces the previous local dataset. Imported records are user-supplied and are not independently verified.</p><div class="import-field"><label for="import-category">Default category when a feature has no category property</label><select id="import-category"><option value="other">Other / unclassified</option><option value="cables">Submarine cables</option><option value="landing">Landing stations</option><option value="centers">Data centers</option><option value="exchanges">Internet exchanges</option></select></div><div class="import-field"><label for="import-source">Dataset source name</label><input id="import-source" type="text" maxlength="160" placeholder="Source or provider name" required></div><div class="import-field"><label for="import-license">Dataset license or terms</label><input id="import-license" type="text" maxlength="160" placeholder="e.g. Public domain or CC BY 4.0" required></div><div class="import-field"><label for="import-url">Source URL (optional)</label><input id="import-url" type="url" maxlength="500" placeholder="https://example.org/dataset"></div><div class="import-field"><label for="import-updated">Dataset updated date (optional)</label><input id="import-updated" type="date"></div><input id="import-file" type="file" accept=".geojson,.json,application/geo+json,application/json" hidden><div class="import-actions"><button class="control-button" id="import-button" type="button">Choose GeoJSON</button><button class="control-button" id="export-data" type="button" disabled>Export data</button><button class="control-button" id="clear-data" type="button" disabled>Clear data</button></div><div class="import-status" id="import-status" aria-live="polite" aria-atomic="true"></div><div class="import-summary" id="import-summary">No user dataset imported.</div></div></details>
 <section class="detail" aria-live="polite" aria-atomic="true">
 <div class="detail-type" id="detail-type">City reference point</div><h2 class="detail-title" id="detail-title">London</h2><p class="detail-copy" id="detail-copy">Approximate city-center coordinates for geographic orientation. This is not a facility or cable landing location.</p>
-<div class="detail-grid"><div class="detail-cell"><span>Latitude</span><strong id="detail-lat">51.5072° N</strong></div><div class="detail-cell"><span>Longitude</span><strong id="detail-lon">0.1276° W</strong></div><div class="detail-cell"><span>Record status</span><strong>Reference only</strong></div><div class="detail-cell"><span>Confidence</span><strong>City-level</strong></div></div>
+<div class="detail-grid"><div class="detail-cell"><span>Latitude</span><strong id="detail-lat">51.5072° N</strong></div><div class="detail-cell"><span>Longitude</span><strong id="detail-lon">0.1276° W</strong></div><div class="detail-cell"><span>Record status</span><strong id="detail-status">Reference only</strong></div><div class="detail-cell"><span>Confidence</span><strong id="detail-confidence">City-level</strong></div></div><div class="copy-actions"><button class="control-button" id="copy-coordinates" type="button">Copy coordinates</button><span class="copy-status" id="copy-status" aria-live="polite"></span></div>
 </section>
-<div class="notice">The available points are approximate city references, not verified infrastructure sites. Cable routes, landing stations, data centers, and exchange locations remain hidden until source data can be validated and attributed.</div>
+<div class="notice">City points are approximate geographic references. Infrastructure layers display only data you import with its source and license. Imported records are not independently verified. Nothing in this atlas represents live traffic or private network connections.</div>
 </aside>
 </section>
 <section class="below">
 <div class="below-panel"><h2>How to read this map</h2><p>The current layer is a geographic orientation tool. It does not show private network traffic, customer connections, real-time routing, or exact facility locations. Future infrastructure layers will be separated by source and confidence.</p></div>
-<div class="below-panel"><h2>Data provenance</h2><div class="source-row"><strong>City reference coordinates</strong><span>Approximate, manually curated</span></div><div class="source-row"><strong>Infrastructure records</strong><span>Not integrated yet</span></div><div class="source-row"><strong>Last dataset review</strong><span>20 December 2026</span></div></div>
+<div class="below-panel"><h2>Data provenance</h2><div class="source-row"><strong>City reference coordinates</strong><span>Approximate, manually curated</span></div><div class="source-row"><strong>Land outlines</strong><span>Natural Earth 1:110m · public domain</span></div><div class="source-row"><strong>Infrastructure records</strong><span id="import-provenance">No user dataset imported</span></div><div class="source-row"><strong>Last dataset review</strong><span>20 December 2026</span></div></div>
 </section>
-<footer class="footer"><span>WORLDTRACE · A public-infrastructure exploration project</span><span>No live traffic or private network data is collected or displayed.</span></footer>
+<footer class="footer"><span>WORLDTRACE · A public-infrastructure exploration project</span><span>No live traffic or private network data is collected or displayed.</span><span><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/cookie-policy.html">Storage</a> · <a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/" target="_blank" rel="noopener noreferrer">Natural Earth data</a></span></footer>
 </main>
 <script>
 (function(){
@@ -207,5 +116,7 @@ $("cities").addEventListener("change",e=>{state.showCities=e.target.checked;draw
 renderList();selectPlace("lon",false);draw();
 })();
 </script>
+
+<script src="/app.js" defer></script>
 </body>
 </html>
