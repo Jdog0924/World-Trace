@@ -45,6 +45,7 @@ assert.doesNotMatch(css, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
 assert.equal(land.source, "Natural Earth 1:110m land polygons");
 assert.ok(Array.isArray(land.rings) && land.rings.length > 0);
 assert.match(JSON.stringify(vercel), /Content-Security-Policy/);
+assert.doesNotMatch(JSON.stringify(vercel), /unsafe-inline/);
 
 for (const path of ["privacy.html","terms.html","cookie-policy.html","favicon.svg","og-image.svg","data/README.md"]) {
   const content = await readFile(new URL(path, root), "utf8");
