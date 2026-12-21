@@ -45,7 +45,7 @@ assert.doesNotMatch(css, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
 assert.equal(land.source, "Natural Earth 1:110m land polygons");
 assert.ok(Array.isArray(land.rings) && land.rings.length > 0);
 assert.match(JSON.stringify(vercel), /Content-Security-Policy/);
-assert.match(JSON.stringify(vercel), /overpass-api\\.de/);
+assert.match(JSON.stringify(vercel), /overpass-api\.de/);
 assert.doesNotMatch(JSON.stringify(vercel), /unsafe-inline/);
 assert.match(JSON.stringify(vercel), /connect-src 'self' https:\/\/api\.worldbank\.org/);
 
