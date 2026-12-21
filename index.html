@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101f22"><meta name="description" content="Explore the geography of global connectivity with an interactive globe, sourced land outlines, city references, and locally imported public infrastructure data."><meta property="og:type" content="website"><meta property="og:title" content="WorldTrace | Global Connectivity Atlas"><meta property="og:description" content="Explore public infrastructure geography. Import sourced GeoJSON and keep your data local."><meta property="og:image" content="/og-image.svg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><title>WorldTrace | Global Connectivity Atlas</title></head><body>
+<a class="skip" href="#main">Skip to the globe</a>
+<header class="topbar">
+<a class="brand" href="/" aria-label="WorldTrace home"><span class="brand-mark">W</span><span><span class="brand-name">WORLDTRACE</span><span class="brand-sub">Global connectivity atlas</span></span></a>
+<div class="top-right"><span class="status">Exploration mode</span><span>DATASET PREVIEW 0.2</span></div>
+</header>
+<main id="main">
+<section class="intro">
+<div><div class="kicker">A map of the systems that connect us</div><h1>The geography of connection.</h1><p>Explore the places that anchor global connectivity. Every layer will carry its own source, date, and confidence, so the map never claims more than the data can support.</p></div>
+<div class="version">EARLY ACCESS · DATASET PREVIEW</div>
+</section>
+<section class="workspace" aria-label="WorldTrace explorer">
+<div class="globe-panel">
+<div class="panel-head"><h2>Global view</h2><span class="panel-meta" id="view-status" aria-live="polite">8 city references · land outlines loading</span></div>
+<div class="globe-stage">
+<canvas id="globe" width="900" height="900" role="img" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown + -" aria-label="Interactive globe. Drag or use arrow keys to rotate, plus and minus to zoom, and select a point for details."></canvas>
+<div class="globe-hint">Drag or use arrow keys to rotate · Scroll or use + / − to zoom</div>
+<div class="globe-controls" aria-label="Globe controls"><button class="icon-button" id="zoom-out" type="button" aria-label="Zoom out">−</button><button class="icon-button" id="zoom-in" type="button" aria-label="Zoom in">+</button><button class="control-button" id="reset-view" type="button">Reset view</button><button class="control-button" id="copy-view" type="button">Copy view link</button></div>
+</div>
+<div class="globe-legend"><span><i class="legend-dot"></i>City reference point</span><span><i class="legend-line"></i>Coordinate grid</span><span id="land-status"><i class="legend-land"></i>Land outline loading</span><span><i class="legend-line"></i>Imported route geometry</span><span>Not a live network map</span></div>
+</div>
+<aside class="side-panel" aria-label="Map controls and location details">
+<div class="search-wrap"><label for="search">Find a place</label><input class="search" id="search" type="search" placeholder="Search cities..." autocomplete="off"></div>
+<div><div class="section-label">Map layers</div><div class="layer-list">
+<div class="layer"><label for="cities"><input id="cities" type="checkbox" checked>City reference points</label><small id="count-cities">8</small></div>
+<div class="layer"><label for="cables"><input id="cables" type="checkbox" checked>Submarine cables</label><small id="count-cables">0</small></div>
+<div class="layer"><label for="landing"><input id="landing" type="checkbox" checked>Landing stations</label><small id="count-landing">0</small></div>
+<div class="layer"><label for="centers"><input id="centers" type="checkbox" checked>Data centers</label><small id="count-centers">0</small></div>
+<div class="layer"><label for="exchanges"><input id="exchanges" type="checkbox" checked>Internet exchanges</label><small id="count-exchanges">0</small></div>
+<div class="layer"><label for="other"><input id="other" type="checkbox" checked>Other imported features</label><small id="count-other">0</small></div><div class="layer"><label for="osm-cables"><input id="osm-cables" type="checkbox" checked>OSM submarine cable lines</label><small id="count-osm-cables">not loaded</small></div></div>
+<section class="data-explorer" aria-label="Global population and development data">
+<div class="section-label">Global data layers</div>
+<label class="metric-label" for="metric-select">Explore a country indicator</label>
+<select id="metric-select" class="metric-select">
+<optgroup label="Population and age">
+<option value="population">Total population</option>
+<option value="density">Population density</option>
+<option value="age014">Population ages 0–14</option>
+<option value="age1564">Population ages 15–64</option>
+<option value="age65">Population ages 65+</option>
+</optgroup>
+<optgroup label="Wealth and living standards">
+<option value="gdp">GDP per capita (current US$)</option>
+<option value="poverty">Poverty headcount (latest reported)</option>
+</optgroup>
+<optgroup label="Health">
+<option value="life">Life expectancy at birth</option>
+<option value="healthSpend">Health expenditure per person</option>
+</optgroup>
+<optgroup label="Connectivity">
+<option value="internet">Individuals using the internet</option>
+</optgroup>
+<optgroup label="Additional demographic research">
+<option value="religion">Religion composition (Pew dataset)</option>
+<option value="ethnicity">Ethnicity (country-specific sources)</option>
+<option value="race">Race (country-specific sources)</option>
+</optgroup>
+</select>
+<label class="data-toggle" for="country-dots"><input id="country-dots" type="checkbox" checked> Show country data dots</label>
+<button class="control-button data-load" id="load-metrics" type="button">Load global data</button>
+<div id="metric-status" class="metric-status" role="status" aria-live="polite">Country data is not loaded. Select Load global data to request public indicators from the World Bank.</div>
+<div id="metric-legend" class="metric-legend" aria-label="Map color legend"><span class="legend-low">Lower</span><i></i><span class="legend-high">Higher</span></div>
+<p class="metric-note">Each dot marks a country's World Bank reference point, usually its capital. Dot size reflects population; color reflects the selected indicator. It is not a population grid or a precise within-country distribution.</p>
+<p class="metric-source">Source: <a href="https://data.worldbank.org/" target="_blank" rel="noopener noreferrer">World Bank Open Data</a>. Values use each country's latest available observation, so years can differ.</p>
+</section>
+<div><div class="section-label">Locations and imported records</div><div class="place-list" id="place-list" aria-label="City and imported locations"></div></div>
+<div class="osm-panel"><button class="control-button data-load" id="load-osm-cables" type="button">Load mapped submarine cable lines</button><p class="metric-note">OpenStreetMap features only. Coverage is incomplete and mapped geometry is not a complete inventory of global cables.</p><p class="metric-source">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · ODbL.</p><div id="osm-status" class="metric-status" role="status" aria-live="polite">Cable lines have not been requested.</div></div><details class="import-panel"><summary>Import public GeoJSON</summary><div class="import-content"><p class="import-help">Import a WGS84 GeoJSON FeatureCollection with Point, MultiPoint, LineString, or MultiLineString geometry. The file is processed in this browser and is never uploaded. Importing replaces the previous local dataset. Imported records are user-supplied and are not independently verified.</p><div class="import-field"><label for="import-category">Default category when a feature has no category property</label><select id="import-category"><option value="other">Other / unclassified</option><option value="cables">Submarine cables</option><option value="landing">Landing stations</option><option value="centers">Data centers</option><option value="exchanges">Internet exchanges</option></select></div><div class="import-field"><label for="import-source">Dataset source name</label><input id="import-source" type="text" maxlength="160" placeholder="Source or provider name" required></div><div class="import-field"><label for="import-license">Dataset license or terms</label><input id="import-license" type="text" maxlength="160" placeholder="e.g. Public domain or CC BY 4.0" required></div><div class="import-field"><label for="import-url">Source URL (optional)</label><input id="import-url" type="url" maxlength="500" placeholder="https://example.org/dataset"></div><div class="import-field"><label for="import-updated">Dataset updated date (optional)</label><input id="import-updated" type="date"></div><input id="import-file" type="file" accept=".geojson,.json,application/geo+json,application/json" hidden><div class="import-actions"><button class="control-button" id="import-button" type="button">Choose GeoJSON</button><button class="control-button" id="export-data" type="button" disabled>Export data</button><button class="control-button" id="clear-data" type="button" disabled>Clear data</button></div><div class="import-status" id="import-status" aria-live="polite" aria-atomic="true"></div><div class="import-summary" id="import-summary">No user dataset imported.</div></div></details>
+<section class="detail" aria-live="polite" aria-atomic="true">
+<div class="detail-type" id="detail-type">City reference point</div><h2 class="detail-title" id="detail-title">London</h2><p class="detail-copy" id="detail-copy">Approximate city-center coordinates for geographic orientation. This is not a facility or cable landing location.</p>
+<div class="detail-grid"><div class="detail-cell"><span>Latitude</span><strong id="detail-lat">51.5072° N</strong></div><div class="detail-cell"><span>Longitude</span><strong id="detail-lon">0.1276° W</strong></div><div class="detail-cell"><span>Record status</span><strong id="detail-status">Reference only</strong></div><div class="detail-cell"><span>Confidence</span><strong id="detail-confidence">City-level</strong></div></div><div class="copy-actions"><button class="control-button" id="copy-coordinates" type="button">Copy coordinates</button><span class="copy-status" id="copy-status" aria-live="polite"></span></div>
+</section>
+<div class="notice">City points are approximate geographic references. Infrastructure layers display only data you import with its source and license. Imported records are not independently verified. Nothing in this atlas represents live traffic or private network connections.</div>
+</aside>
+</section>
+<section class="below">
+<div class="below-panel"><h2>How to read this map</h2><p>The current layer is a geographic orientation tool. It does not show private network traffic, customer connections, real-time routing, or exact facility locations. Future infrastructure layers will be separated by source and confidence.</p></div>
+<div class="below-panel"><h2>Data provenance</h2><div class="source-row"><strong>City reference coordinates</strong><span>Approximate, manually curated</span></div><div class="source-row"><strong>Land outlines</strong><span>Natural Earth 1:110m · public domain</span></div><div class="source-row"><strong>Infrastructure records</strong><span id="import-provenance">No user dataset imported</span></div><div class="source-row"><strong>Last dataset review</strong><span>20 December 2026</span></div></div>
+</section>
+<footer class="footer"><span>WORLDTRACE · A public-infrastructure exploration project</span><span>No live traffic or private network data is collected or displayed.</span><span><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/cookie-policy.html">Storage</a> · <a href="https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/" target="_blank" rel="noopener noreferrer">Natural Earth data</a></span></footer>
+</main>
+
+
+<script src="/app.js" defer></script>
+</body>
+</html>
