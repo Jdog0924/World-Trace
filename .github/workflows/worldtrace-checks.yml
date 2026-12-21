@@ -8,6 +8,7 @@ on:
     branches:
       - main
       - "feat/**"
+      - "polish/**"
 
 permissions:
   contents: read
