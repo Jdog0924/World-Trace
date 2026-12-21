@@ -122,15 +122,24 @@ try {
     mimeType: "application/geo+json",
     buffer: Buffer.from(JSON.stringify({
       type: "FeatureCollection",
-      features: [{
-        type: "Feature",
-        properties: { name: "Test cable route", category: "cables" },
-        geometry: { type: "LineString", coordinates: [[-13, 4.5], [-10, 4.5]] }
-      }]
+      features: [
+        {
+          type: "Feature",
+          properties: { name: "Test cable route", category: "cables" },
+          geometry: { type: "LineString", coordinates: [[-13, 4.5], [-10, 4.5]] }
+        },
+        {
+          type: "Feature",
+          properties: { name: "Test anchor", category: "cables" },
+          geometry: { type: "Point", coordinates: [-13, 4.5] }
+        }
+      ]
     }))
   });
   await page.locator("#import-status").filter({ hasText: "Imported 1 features locally" }).waitFor();
   assert.equal(await page.locator("#cables").isChecked(), true, "Imported categories should be enabled automatically.");
+  await page.locator(".imported-place").nth(1).click();
+  assert.equal(await page.locator("#detail-title").textContent(), "Test anchor");
   const globeBox = await page.locator("#globe").boundingBox();
   await page.mouse.click(globeBox.x + globeBox.width / 2, globeBox.y + globeBox.height / 2);
   assert.equal(await page.locator("#detail-title").textContent(), "Test cable route", "A visible imported route should be selectable directly on the globe.");
