@@ -130,6 +130,7 @@ try {
     }))
   });
   await page.locator("#import-status").filter({ hasText: "Imported 1 features locally" }).waitFor();
+  assert.equal(await page.locator("#cables").isChecked(), true, "Imported categories should be enabled automatically.");
   const globeBox = await page.locator("#globe").boundingBox();
   await page.mouse.click(globeBox.x + globeBox.width / 2, globeBox.y + globeBox.height / 2);
   assert.equal(await page.locator("#detail-title").textContent(), "Test cable route", "A visible imported route should be selectable directly on the globe.");
