@@ -11,6 +11,7 @@ WorldTrace is an early-stage public-infrastructure exploration atlas. It combine
 - Layer toggles for submarine cables, landing stations, data centers, internet exchanges, and other imported features.
 - Required source and license metadata for imports, plus optional source URL and update date.
 - Local-only import storage, GeoJSON export, and clear controls.
+- Optional World Bank country indicators, fetched directly in the browser only after the user selects Load country data.
 - Copy coordinates and shareable view links.
 - Keyboard focus, reduced-motion support, and mobile layout.
 
@@ -33,7 +34,7 @@ node tests/smoke.mjs
 
 ## Privacy and legal notes
 
-The app does not use analytics, advertising trackers, third-party fonts, or external map tiles. It loads the Natural Earth outline JSON from the same site. Imported GeoJSON remains in browser localStorage until exported or cleared.
+The app does not use analytics, advertising trackers, third-party fonts, or external map tiles. It loads Natural Earth outlines from the same site. Optional World Bank country indicators are fetched directly from api.worldbank.org after an explicit user action; those public-data responses are held in memory and are not stored. Imported GeoJSON remains in browser localStorage until exported or cleared.
 
 The privacy, terms, and storage pages are prototype notices, not legal advice. Operator contact details and jurisdiction-specific legal review are still required before a commercial launch. The repository's code license remains to be selected before public distribution.
 
