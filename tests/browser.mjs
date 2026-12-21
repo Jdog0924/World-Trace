@@ -95,6 +95,12 @@ try {
   await page.locator("#search").fill("United States");
   await page.locator("#place-list .country-place").filter({ hasText: "United States" }).click();
   assert.equal(await page.locator("#detail-title").textContent(), "United States");
+  assert.equal(await page.locator("#detail-confidence").textContent(), "Total population");
+  await page.locator("#metric-select").selectOption("gdp");
+  assert.equal(await page.locator("#detail-confidence").textContent(), "GDP per capita", "The selected country's detail panel must follow the active indicator.");
+  await page.locator("#search").fill("London");
+  await page.locator("#place-list .place").filter({ hasText: "London" }).click();
+  assert.equal(await page.locator("#detail-title").textContent(), "London");
 
   await page.locator("#load-osm-cables").click();
   await page.locator("#osm-status").filter({ hasText: "1 mapped line features loaded" }).waitFor();
