@@ -125,7 +125,7 @@ try {
       features: [{
         type: "Feature",
         properties: { name: "Test cable route", category: "cables" },
-        geometry: { type: "LineString", coordinates: [[-2, 0], [2, 0]] }
+        geometry: { type: "LineString", coordinates: [[10, 4.5], [13, 4.5]] }
       }]
     }))
   });
