@@ -142,7 +142,7 @@ try {
   await page.locator(".imported-place").nth(1).click();
   assert.equal(await page.locator("#detail-title").textContent(), "Test anchor");
   const globeBox = await page.locator("#globe").boundingBox();
-  await page.locator("#globe").click({ position: { x: globeBox.width / 2, y: globeBox.height / 2 } });
+  await page.locator("#globe").click({ position: { x: globeBox.width / 2 + 6, y: globeBox.height / 2 } });
   assert.equal(await page.locator("#detail-title").textContent(), "Test cable route", "A visible imported route should be selectable directly on the globe.");
   const [download] = await Promise.all([
     page.waitForEvent("download"),
