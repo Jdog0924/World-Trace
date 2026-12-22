@@ -149,9 +149,16 @@ try {
     page.locator("#export-data").click()
   ]);
   assert.equal(download.suggestedFilename(), "worldtrace-import.geojson");
+  const exportPath = await download.path();
+  assert.ok(exportPath, "The imported GeoJSON should be available as a download.");
+  const exported = JSON.parse(await readFile(exportPath, "utf8"));
+  assert.equal(exported.features.length, 2);
+  assert.ok(exported.features.some(feature => feature.properties?.name === "Test cable route"));
   page.on("dialog", (dialog) => dialog.accept());
   await page.locator("#clear-data").click();
   await page.locator("#import-summary").filter({ hasText: "No user dataset imported" }).waitFor();
+  assert.equal(await page.locator(".imported-place").count(), 0);
+  assert.equal(await page.locator("#export-data").isDisabled(), true);
 
   assert.deepEqual(pageErrors, [], "WorldTrace must not throw browser runtime errors.");
   console.log("WorldTrace browser checks passed: globe controls, city search, opt-in World Bank data, country selection, and OpenStreetMap layer.");
