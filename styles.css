@@ -15,15 +15,12 @@ a{color:var(--accent)}
 .brand-mark{width:30px;height:30px;flex:0 0 30px;aspect-ratio:1/1;border:1px solid var(--accent);border-radius:50%;display:grid;place-items:center;color:var(--accent);font-size:13px;font-weight:700}
 .brand-name{display:block;font-size:14px;letter-spacing:.16em;font-weight:700;line-height:1.15}
 .brand-sub{display:block;font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;line-height:1.2}
-.top-right{display:flex;align-items:center;gap:18px;color:var(--muted);font-size:12px}
-.status{display:inline-flex;align-items:center;gap:7px}
-.status:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent-2)}
+ .top-right{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
 main{max-width:1500px;margin:auto;padding:28px}
 .intro{display:flex;justify-content:space-between;align-items:end;gap:24px;margin:0 0 22px}
 .kicker{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:700}
 h1{font-size:clamp(26px,3vw,38px);line-height:1.1;letter-spacing:-.04em;margin:7px 0 8px;font-weight:650}
 .intro p{color:var(--muted);margin:0;max-width:650px}
-.version{color:var(--muted);font-size:11px;white-space:nowrap}
 .workspace{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:stretch}
 .globe-panel,.side-panel,.below-panel{background:var(--panel);border:1px solid var(--line);border-radius:8px}
 .globe-panel{min-width:0;overflow:hidden}
