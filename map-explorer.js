@@ -138,7 +138,6 @@
       });
       await new Promise((resolve, reject) => {
         map.once("load", resolve);
-        map.once("error", (event) => reject(event.error || new Error("Map style failed to load.")));
       });
       return map;
     } catch (error) {
@@ -162,11 +161,12 @@
       setStatus("Enter at least two characters to search.", "notice");
       return;
     }
+    const button = $("map-search-button");
+    if (button.disabled) return;
+    button.disabled = true;
     const wait = 1000 - (Date.now() - lastSearchAt);
     if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
     lastSearchAt = Date.now();
-    const button = $("map-search-button");
-    button.disabled = true;
     setStatus("Searching OpenStreetMap place names…");
     try {
       const url = new URL("https://nominatim.openstreetmap.org/search");
