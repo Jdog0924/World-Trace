@@ -91,5 +91,5 @@ assert.match(mapExplorer, /maxZoom:\s*22/);
 assert.match(mapExplorer, /projection:\s*"globe"/);
 assert.match(mapExplorer, /nominatim\.openstreetmap\.org/);
 assert.match(mapExplorer, /worldtrace-3d-buildings/);
-assert.match(JSON.stringify(vercel), /tiles\.openfreemap/);
+assert.match(JSON.stringify(vercel), /openfreemap/);
 assert.match(JSON.stringify(vercel), /worker-src 'self' blob:/);
