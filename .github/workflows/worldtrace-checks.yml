@@ -24,6 +24,7 @@ jobs:
         with:
           node-version: 22
       - run: node --check app.js
+      - run: node --check map-explorer.js
       - run: node tests/smoke.mjs
       - name: Install Playwright and Chromium
         run: |
