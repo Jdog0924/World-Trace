@@ -14,6 +14,7 @@ a{color:var(--accent)}
 .brand>span:last-child{display:grid;gap:3px;min-width:0}
 .brand-mark{width:30px;height:30px;flex:0 0 30px;aspect-ratio:1/1;border:1px solid var(--accent);border-radius:50%;display:grid;place-items:center;color:var(--accent);font-size:13px;font-weight:700}
 .brand-name{display:block;font-size:14px;letter-spacing:.16em;font-weight:700;line-height:1.15}
+.brand-mark svg{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
 .brand-sub{display:block;font-size:10px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;line-height:1.2}
  .top-right{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
 main{max-width:1500px;margin:auto;padding:28px}
