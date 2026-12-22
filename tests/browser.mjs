@@ -80,6 +80,18 @@ await page.route("https://overpass-api.de/api/interpreter", async (route) => {
 
 try {
   await page.goto("http://127.0.0.1:" + address.port, { waitUntil: "networkidle" });
+  assert.equal(await page.locator(".brand-name").textContent(), "WORLD TRACE");
+  assert.equal(await page.locator(".brand-sub").textContent(), "GLOBAL CONNECTIVITY ATLAS");
+  const globeSize = await page.locator("#globe").evaluate((canvas) => {
+    const rect = canvas.getBoundingClientRect();
+    return { width: rect.width, height: rect.height };
+  });
+  assert.ok(Math.abs(globeSize.width - globeSize.height) <= 1, "The globe canvas must remain circular.");
+  await page.setViewportSize({ width: 375, height: 812 });
+  const mobileWidth = await page.evaluate(() => ({ viewport: window.innerWidth, content: document.documentElement.scrollWidth }));
+  assert.ok(mobileWidth.content <= mobileWidth.viewport, "The mobile layout must not scroll horizontally.");
+  await page.setViewportSize({ width: 1280, height: 800 });
+
   assert.equal(worldBankRequests, 0, "World Bank data must not load before user action.");
 
   await page.locator("#zoom-in").click();
@@ -105,6 +117,47 @@ try {
   await page.locator("#load-osm-cables").click();
   await page.locator("#osm-status").filter({ hasText: "1 mapped line features loaded" }).waitFor();
   assert.equal(await page.locator("#count-osm-cables").textContent(), "1");
+
+  await page.locator("#reset-view").click();
+  await page.locator(".import-panel summary").click();
+  await page.locator("#import-source").fill("WorldTrace browser fixture");
+  await page.locator("#import-license").fill("Test fixture only");
+  await page.locator("#import-category").selectOption("cables");
+  await page.locator("#import-file").setInputFiles({
+    name: "test-cable.geojson",
+    mimeType: "application/geo+json",
+    buffer: Buffer.from(JSON.stringify({
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          properties: { name: "Test cable route", category: "cables" },
+          geometry: { type: "LineString", coordinates: [[-13, 4.5], [-10, 4.5]] }
+        },
+        {
+          type: "Feature",
+          properties: { name: "Test anchor", category: "cables" },
+          geometry: { type: "Point", coordinates: [-13, 4.5] }
+        }
+      ]
+    }))
+  });
+  await page.locator("#import-status").filter({ hasText: "Imported 2 features locally" }).waitFor();
+  assert.equal(await page.locator("#cables").isChecked(), true, "Imported categories should be enabled automatically.");
+  await page.locator("#search").fill("");
+  await page.locator(".imported-place").nth(1).click();
+  assert.equal(await page.locator("#detail-title").textContent(), "Test anchor");
+  const globeBox = await page.locator("#globe").boundingBox();
+  await page.locator("#globe").click({ position: { x: globeBox.width / 2 + 6, y: globeBox.height / 2 } });
+  assert.equal(await page.locator("#detail-title").textContent(), "Test cable route", "A visible imported route should be selectable directly on the globe.");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.locator("#export-data").click()
+  ]);
+  assert.equal(download.suggestedFilename(), "worldtrace-import.geojson");
+  page.on("dialog", (dialog) => dialog.accept());
+  await page.locator("#clear-data").click();
+  await page.locator("#import-summary").filter({ hasText: "No user dataset imported" }).waitFor();
 
   assert.deepEqual(pageErrors, [], "WorldTrace must not throw browser runtime errors.");
   console.log("WorldTrace browser checks passed: globe controls, city search, opt-in World Bank data, country selection, and OpenStreetMap layer.");

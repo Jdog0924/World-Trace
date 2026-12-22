@@ -10,7 +10,7 @@ WorldTrace is an early-stage public-infrastructure exploration atlas. It combine
 - Local GeoJSON import for Point, MultiPoint, LineString, and MultiLineString features.
 - Layer toggles for submarine cables, landing stations, data centers, internet exchanges, and other imported features.
 - Required source and license metadata for imports, plus optional source URL and update date.
-- Local-only import storage, GeoJSON export, and clear controls.
+- Local-only import storage, selectable imported point and route geometry, GeoJSON export, and clear controls.
 - Optional World Bank country indicators, fetched directly in the browser only after the user selects Load country data.
 - Copy coordinates and shareable view links.
 - Keyboard focus, reduced-motion support, and mobile layout.
