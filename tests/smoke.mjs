@@ -46,7 +46,10 @@ assert.equal(land.source, "Natural Earth 1:110m land polygons");
 assert.ok(Array.isArray(land.rings) && land.rings.length > 0);
 assert.match(JSON.stringify(vercel), /Content-Security-Policy/);
 assert.match(JSON.stringify(vercel), /overpass-api\.de/);
-assert.doesNotMatch(JSON.stringify(vercel), /unsafe-inline/);
+const contentSecurityPolicy = vercel.headers.find((header) => header.source === "/(.*)").headers.find((header) => header.key === "Content-Security-Policy").value;
+assert.doesNotMatch(contentSecurityPolicy.match(/script-src[^;]*/)?.[0] || "", /unsafe-inline/, "Inline scripts must remain blocked.");
+assert.doesNotMatch(contentSecurityPolicy.match(/style-src[^;]*/)?.[0] || "", /unsafe-inline/, "Inline stylesheets must remain blocked.");
+assert.match(contentSecurityPolicy, /style-src-attr 'unsafe-inline'/, "MapLibre needs inline style attributes for its WebGL canvas.");
 assert.match(JSON.stringify(vercel), /connect-src 'self' https:\/\/api\.worldbank\.org https:\/\/overpass-api\.de/);
 
 const privacy = await readFile(new URL("privacy.html", root), "utf8");
