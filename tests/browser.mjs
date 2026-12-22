@@ -32,10 +32,15 @@ const server = createServer(async (req, res) => {
 await new Promise((resolveListen) => server.listen(0, "127.0.0.1", resolveListen));
 const address = server.address();
 const browser = await chromium.launch({ headless: true });
-const page = await browser.newPage();
+const page = await browser.newPage({ viewport: { width: 1280, height: 820 }, acceptDownloads: true });
 const pageErrors = [];
+const unexpectedExternalRequests = [];
 let worldBankRequests = 0;
 page.on("pageerror", (error) => pageErrors.push(error.message));
+page.on("request", (request) => {
+  const url = new URL(request.url());
+  if (url.hostname !== "127.0.0.1" && !["api.worldbank.org", "overpass-api.de"].includes(url.hostname)) unexpectedExternalRequests.push(request.url());
+});
 
 await page.route("https://api.worldbank.org/**", async (route) => {
   worldBankRequests++;
@@ -82,6 +87,8 @@ try {
   await page.goto("http://127.0.0.1:" + address.port, { waitUntil: "networkidle" });
   assert.equal(await page.locator(".brand-name").textContent(), "WORLD TRACE");
   assert.equal(await page.locator(".brand-sub").textContent(), "GLOBAL CONNECTIVITY ATLAS");
+  assert.equal(await page.locator(".top-right .status, .version").count(), 0, "The atlas header should use quiet metadata instead of decorative badges.");
+  assert.equal(await page.locator(".brand-mark svg").count(), 1, "The wordmark should use the custom vector globe mark.");
   const globeSize = await page.locator("#globe").evaluate((canvas) => {
     const rect = canvas.getBoundingClientRect();
     return { width: rect.width, height: rect.height };
@@ -161,6 +168,7 @@ try {
   assert.equal(await page.locator("#export-data").isDisabled(), true);
 
   assert.deepEqual(pageErrors, [], "WorldTrace must not throw browser runtime errors.");
+  assert.deepEqual(unexpectedExternalRequests, [], "WorldTrace must not load remote fonts, analytics, or unapproved third-party embeds.");
   console.log("WorldTrace browser checks passed: globe controls, city search, opt-in World Bank data, country selection, and OpenStreetMap layer.");
 } finally {
   await browser.close();
