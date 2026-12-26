@@ -101,8 +101,8 @@
   }
 
   async function initializeMap() {
-    if (map) return map;
     if (mapPromise) return mapPromise;
+    if (map) return map;
     mapPromise = (async () => {
     setStatus("Loading the detailed map and vector tiles…");
     try {
