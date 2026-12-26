@@ -15,7 +15,7 @@
   let map = null;
   let maplibre = null;
   let active = false;
-  let loading = false;
+  let mapPromise = null;
   let styleReady = false;
   let lastSearchAt = 0;
 
@@ -102,8 +102,8 @@
 
   async function initializeMap() {
     if (map) return map;
-    if (loading) return null;
-    loading = true;
+    if (mapPromise) return mapPromise;
+    mapPromise = (async () => {
     setStatus("Loading the detailed map and vector tiles…");
     try {
       const css = document.createElement("link");
@@ -127,7 +127,6 @@
       });
       map.addControl(new maplibre.NavigationControl({ visualizePitch: true }), "top-right");
       map.addControl(new maplibre.ScaleControl({ maxWidth: 120, unit: "metric" }), "bottom-left");
-      map.on("load", restoreLayers);
       map.on("style.load", restoreLayers);
       map.on("error", (event) => {
         if (event?.error) setStatus("A map tile or style could not load. Check your connection and try again.", "error");
@@ -137,7 +136,11 @@
         $("map-coordinates").textContent = center.lat.toFixed(4) + "°, " + center.lng.toFixed(4) + "° · zoom " + map.getZoom().toFixed(1);
       });
       await new Promise((resolve, reject) => {
-        map.once("load", resolve);
+        const timeout = setTimeout(() => reject(new Error("Map initialization timed out after 30 seconds.")), 30000);
+        map.once("load", () => {
+          clearTimeout(timeout);
+          resolve();
+        });
       });
       return map;
     } catch (error) {
@@ -145,8 +148,10 @@
       if (map) { map.remove(); map = null; }
       return null;
     } finally {
-      loading = false;
+      mapPromise = null;
     }
+    })();
+    return mapPromise;
   }
 
   async function openDetailedMap() {
@@ -167,8 +172,10 @@
     const wait = 1000 - (Date.now() - lastSearchAt);
     if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
     lastSearchAt = Date.now();
-    setStatus("Searching OpenStreetMap place names…");
+    setStatus("Preparing the map and searching OpenStreetMap place names…");
     try {
+      const ready = await initializeMap();
+      if (!ready) return;
       const url = new URL("https://nominatim.openstreetmap.org/search");
       url.search = new URLSearchParams({ q: query, format: "jsonv2", limit: "6", addressdetails: "1" }).toString();
       const response = await fetch(url, { headers: { "Accept": "application/json" }, credentials: "omit" });
@@ -191,6 +198,10 @@
         button.addEventListener("click", () => {
           const lng = Number(item.lon), lat = Number(item.lat);
           if (!Number.isFinite(lng) || !Number.isFinite(lat)) return;
+          if (!map || !map.isStyleLoaded()) {
+            setStatus("The map is still loading. Please select the place again in a moment.", "notice");
+            return;
+          }
           map.flyTo({ center: [lng, lat], zoom: 15, pitch: 48, bearing: 0, duration: 2200, essential: true });
           results.replaceChildren();
           setStatus("Showing " + (item.name || item.display_name) + ". Zoom further for available street and building detail.", "success");
