@@ -37,7 +37,66 @@ const pageErrors = [];
 let worldBankRequests = 0;
 page.on("pageerror", (error) => pageErrors.push(error.message));
 
-await page.route("https://api.worldbank.org/**", async (route) => {
+await page.route("https://unpkg.com/maplibre-gl@6.23.0/dist/maplibre-gl.css", async (route) => {
+  await route.fulfill({ status: 200, contentType: "text/css", headers: { "access-control-allow-origin": "*" }, body: ".maplibregl-canvas{display:block}" });
+});
+await page.route("https://unpkg.com/maplibre-gl@6.23.0/dist/maplibre-gl.mjs", async (route) => {
+  const mock = `
+    globalThis.__worldTraceMapCalls = [];
+    class FakeMap {
+      constructor(options) {
+        this.options = options;
+        this.handlers = {};
+        this.layers = [
+          { id: "transportation", type: "line", "source-layer": "transportation", source: "openmaptiles" },
+          { id: "rail", type: "line", "source-layer": "transportation", source: "openmaptiles" },
+          { id: "building", type: "fill", "source-layer": "building", source: "openmaptiles" },
+          { id: "water", type: "fill", "source-layer": "water", source: "openmaptiles" },
+          { id: "park", type: "fill", "source-layer": "park", source: "openmaptiles" },
+          { id: "labels", type: "symbol", source: "openmaptiles" }
+        ];
+        this.center = { lng: 0, lat: 20 };
+        this.zoom = 1.35;
+        this.pitch = 0;
+        this.bearing = 0;
+        setTimeout(() => { this.emit("style.load"); this.emit("load"); }, 0);
+      }
+      on(name, fn) { (this.handlers[name] ||= []).push(fn); return this; }
+      once(name, fn) { const wrapped = (...args) => { this.off(name, wrapped); fn(...args); }; return this.on(name, wrapped); }
+      off(name, fn) { this.handlers[name] = (this.handlers[name] || []).filter((item) => item !== fn); return this; }
+      emit(name, event = {}) { (this.handlers[name] || []).slice().forEach((fn) => fn(event)); }
+      addControl() {}
+      getStyle() { return { layers: this.layers }; }
+      getSource(id) { return id === "openmaptiles" ? {} : null; }
+      getLayer(id) { return this.layers.find((layer) => layer.id === id); }
+      removeLayer(id) { this.layers = this.layers.filter((layer) => layer.id !== id); }
+      addLayer(layer) { this.layers.push(layer); }
+      setLayoutProperty() {}
+      setStyle(style) { this.options.style = style; setTimeout(() => this.emit("style.load"), 0); }
+      getCenter() { return this.center; }
+      getZoom() { return this.zoom; }
+      getPitch() { return this.pitch; }
+      getBearing() { return this.bearing; }
+      isStyleLoaded() { return true; }
+      resize() {}
+      jumpTo(options) { Object.assign(this, options); }
+      flyTo(options) { globalThis.__worldTraceMapCalls.push({ type: "flyTo", options }); }
+      remove() {}
+    }
+    export class Map extends FakeMap {}
+    export class NavigationControl {}
+    export class ScaleControl {}
+  `;
+  await route.fulfill({ status: 200, contentType: "application/javascript", headers: { "access-control-allow-origin": "*" }, body: mock });
+});
+await page.route("https://nominatim.openstreetmap.org/search**", async (route) => {
+  await route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify([{ name: "Cincinnati", display_name: "Cincinnati, Hamilton County, Ohio, United States", lon: "-84.5120", lat: "39.1031" }])
+  });
+});
+\nawait page.route("https://api.worldbank.org/**", async (route) => {
   worldBankRequests++;
   const url = new URL(route.request().url());
   if (url.pathname.endsWith("/country")) {
@@ -159,7 +218,21 @@ try {
   await page.locator("#clear-data").click();
   await page.locator("#import-summary").filter({ hasText: "No user dataset imported" }).waitFor();
 
-  assert.deepEqual(pageErrors, [], "WorldTrace must not throw browser runtime errors.");
+
+  await page.locator("#map-mode").click();
+  await page.locator("#map-status").filter({ hasText: "Vector map ready" }).waitFor();
+  await page.locator("#map-style").selectOption("liberty");
+  await page.locator("#map-cincinnati").click();
+  await page.waitForFunction(() => globalThis.__worldTraceMapCalls?.some((call) => call.type === "flyTo" && Math.abs(call.options.center[0] + 84.512) < 0.001));
+  await page.locator("#map-search").fill("Cincinnati Ohio");
+  await page.locator("#map-search-button").click();
+  await page.locator(".map-result").filter({ hasText: "Cincinnati" }).waitFor();
+  await page.locator(".map-result").first().click();
+  await page.waitForFunction(() => globalThis.__worldTraceMapCalls?.filter((call) => call.type === "flyTo").length >= 2);
+  assert.equal(await page.locator("#map-coordinates").textContent(), "Global view", "Map controls should initialize the detailed map without breaking the original globe view.");
+  await page.locator("#map-exit").click();
+  assert.equal(await page.locator("#map-mode").getAttribute("aria-pressed"), "false");
+\n  assert.deepEqual(pageErrors, [], "WorldTrace must not throw browser runtime errors.");
   console.log("WorldTrace browser checks passed: globe controls, city search, opt-in World Bank data, country selection, and OpenStreetMap layer.");
 } finally {
   await browser.close();
