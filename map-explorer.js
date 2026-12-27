@@ -138,6 +138,7 @@
 
   function restoreLayers() {
     styleReady = true;
+    mapHost.dataset.style = $("map-style").value;
     const groups = ["roads", "rail", "buildings", "water", "green"];
     const counts = Object.fromEntries(groups.map((key) => [key, applyLayer(key, $("map-layer-" + key).checked)]));
     add3DBuildings();
@@ -169,7 +170,7 @@
       maplibre = await import("https://unpkg.com/maplibre-gl@6.23.0/dist/maplibre-gl.mjs");
       map = new maplibre.Map({
         container: mapHost,
-        style: styles.dark,
+        style: styles.liberty,
         center: [0, 20],
         zoom: 1.35,
         minZoom: 0,
