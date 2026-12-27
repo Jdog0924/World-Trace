@@ -225,6 +225,8 @@ try {
 
   await page.locator("#map-mode").click();
   await page.locator("#map-status").filter({ hasText: "Vector map ready" }).waitFor();
+  await page.locator("#map-layer-availability").filter({ hasText: "Layer coverage in this style" }).waitFor();
+  assert.equal(await page.locator("#detail-map").getAttribute("data-buildings3d"), "available", "The test style exposes the expected 3D building source layer.");
   await page.waitForFunction(() => globalThis.__worldTraceMapCalls?.some((call) => call.type === "addLayer" && call.layer.id === "worldtrace-osm-cables"));
   await page.locator("#map-layer-cables").uncheck();
   await page.waitForFunction(() => globalThis.__worldTraceMapCalls?.some((call) => call.type === "setLayoutProperty" && call.id === "worldtrace-osm-cables" && call.value === "none"));
