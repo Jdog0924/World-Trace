@@ -14,6 +14,7 @@ WorldTrace is an early-stage public-infrastructure exploration atlas. It combine
 - Optional World Bank country indicators, fetched directly in the browser only after the user selects Load country data.
 - Copy coordinates and shareable view links.
 - Keyboard focus, reduced-motion support, and mobile layout.
+- Optional MapLibre/OpenFreeMap deep-zoom globe with worldwide place search, style selection, roads, rail, buildings, mapped 3D building footprints where available, waterways, green space, and a selectable OpenStreetMap submarine-cable overlay.
 
 ## Data integrity
 
@@ -34,7 +35,7 @@ node tests/smoke.mjs
 
 ## Privacy and legal notes
 
-The app does not use analytics, advertising trackers, third-party fonts, or external map tiles. It loads Natural Earth outlines from the same site. World Bank country indicators and OpenStreetMap cable geometry are requested directly from their public APIs only after the user selects the corresponding load action; returned data is held in memory and is not stored. These services may receive the visitor's IP address and request metadata. Imported GeoJSON remains in browser localStorage until exported or cleared.
+The app does not use analytics, advertising trackers, or third-party fonts. Opening the detailed map loads MapLibre GL JS/CSS from unpkg.com and OpenFreeMap vector styles/tiles; submitting a place search sends the query to OpenStreetMap Nominatim. These services may receive visitor IP addresses and request metadata. It loads Natural Earth outlines from the same site. World Bank country indicators and OpenStreetMap cable geometry are requested directly from their public APIs only after the user selects the corresponding load action; returned data is held in memory and is not stored. These services may receive the visitor's IP address and request metadata. Imported GeoJSON remains in browser localStorage until exported or cleared.
 
 The privacy, terms, and storage pages are prototype notices, not legal advice. Operator contact details and jurisdiction-specific legal review are still required before a commercial launch. The repository's code license remains to be selected before public distribution.
 

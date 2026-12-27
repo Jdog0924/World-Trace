@@ -47,6 +47,7 @@ await page.route("https://unpkg.com/maplibre-gl@6.23.0/dist/maplibre-gl.mjs", as
       constructor(options) {
         this.options = options;
         this.handlers = {};
+        this.sources = { openmaptiles: {} };
         this.layers = [
           { id: "transportation", type: "line", "source-layer": "transportation", source: "openmaptiles" },
           { id: "rail", type: "line", "source-layer": "transportation", source: "openmaptiles" },
@@ -59,7 +60,7 @@ await page.route("https://unpkg.com/maplibre-gl@6.23.0/dist/maplibre-gl.mjs", as
         this.zoom = 1.35;
         this.pitch = 0;
         this.bearing = 0;
-        setTimeout(() => { this.emit("style.load"); this.emit("load"); }, 0);
+        setTimeout(() => { this.emit("style.load"); }, 0);
       }
       on(name, fn) { (this.handlers[name] ||= []).push(fn); return this; }
       once(name, fn) { const wrapped = (...args) => { this.off(name, wrapped); fn(...args); }; return this.on(name, wrapped); }
@@ -67,11 +68,13 @@ await page.route("https://unpkg.com/maplibre-gl@6.23.0/dist/maplibre-gl.mjs", as
       emit(name, event = {}) { (this.handlers[name] || []).slice().forEach((fn) => fn(event)); }
       addControl() {}
       getStyle() { return { layers: this.layers }; }
-      getSource(id) { return id === "openmaptiles" ? {} : null; }
+      getSource(id) { return this.sources[id] || null; }
+      addSource(id, source) { this.sources[id] = source; globalThis.__worldTraceMapCalls.push({ type: "addSource", id, source }); }
+      removeSource(id) { delete this.sources[id]; }
       getLayer(id) { return this.layers.find((layer) => layer.id === id); }
       removeLayer(id) { this.layers = this.layers.filter((layer) => layer.id !== id); }
-      addLayer(layer) { this.layers.push(layer); }
-      setLayoutProperty() {}
+      addLayer(layer) { this.layers.push(layer); globalThis.__worldTraceMapCalls.push({ type: "addLayer", layer }); }
+      setLayoutProperty(id, property, value) { globalThis.__worldTraceMapCalls.push({ type: "setLayoutProperty", id, property, value }); }
       setStyle(style) { this.options.style = style; setTimeout(() => this.emit("style.load"), 0); }
       getCenter() { return this.center; }
       getZoom() { return this.zoom; }
@@ -222,6 +225,12 @@ try {
 
   await page.locator("#map-mode").click();
   await page.locator("#map-status").filter({ hasText: "Vector map ready" }).waitFor();
+  await page.locator("#map-layer-availability").filter({ hasText: "Layer coverage in this style" }).waitFor();
+  assert.equal(await page.locator("#detail-map").getAttribute("data-buildings3d"), "available", "The test style exposes the expected 3D building source layer.");
+  await page.waitForFunction(() => globalThis.__worldTraceMapCalls?.some((call) => call.type === "addLayer" && call.layer.id === "worldtrace-osm-cables"));
+  await page.locator("#map-layer-cables").uncheck();
+  await page.waitForFunction(() => globalThis.__worldTraceMapCalls?.some((call) => call.type === "setLayoutProperty" && call.id === "worldtrace-osm-cables" && call.value === "none"));
+  await page.locator("#map-layer-cables").check();
   await page.locator("#map-style").selectOption("liberty");
   await page.locator("#map-cincinnati").click();
   await page.waitForFunction(() => globalThis.__worldTraceMapCalls?.some((call) => call.type === "flyTo" && Math.abs(call.options.center[0] + 84.512) < 0.001));

@@ -102,3 +102,14 @@ The optional cable overlay queries the OpenStreetMap Overpass API for mapped way
 - Overpass API: https://overpass-api.de/
 - OpenStreetMap copyright and attribution: https://www.openstreetmap.org/copyright
 - OpenStreetMap ODbL: https://www.openstreetmap.org/copyright
+
+
+## Deep-zoom basemap
+
+The optional detailed map uses OpenFreeMap vector styles and tiles based on OpenStreetMap-derived data. It is geographic basemap context, not a verified infrastructure inventory. Street, rail, building, water, and green-space coverage varies by location and zoom. Three-dimensional building extrusion is shown only where the underlying vector tiles expose suitable building-height attributes.
+
+- OpenFreeMap: https://openfreemap.org/
+- OpenStreetMap copyright and attribution: https://www.openstreetmap.org/copyright
+- MapLibre GL JS: https://maplibre.org/maplibre-gl-js/docs/
+
+The detailed map displays provider-supplied map attribution. OpenStreetMap submarine cable geometry is a separate, optional overlay sourced from the Overpass API and remains incomplete community mapping.
