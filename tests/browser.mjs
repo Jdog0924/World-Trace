@@ -233,7 +233,8 @@ try {
   assert.equal(await page.locator("#map-coordinates").textContent(), "Global view", "Map controls should initialize the detailed map without breaking the original globe view.");
   await page.locator("#map-exit").click();
   assert.equal(await page.locator("#map-mode").getAttribute("aria-pressed"), "false");
-\n  assert.deepEqual(pageErrors, [], "WorldTrace must not throw browser runtime errors.");
+
+  assert.deepEqual(pageErrors, [], "WorldTrace must not throw browser runtime errors.");
   console.log("WorldTrace browser checks passed: globe controls, city search, opt-in World Bank data, country selection, and OpenStreetMap layer.");
 } finally {
   await browser.close();
