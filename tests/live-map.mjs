@@ -56,6 +56,9 @@ try {
   await page.locator("#map-mode").click();
   await page.locator("#map-status").filter({ hasText: "Vector map ready" }).waitFor({ timeout: 60000 });
   await page.locator(".maplibregl-canvas").waitFor({ timeout: 30000 });
+  await page.locator("#map-layer-availability").filter({ hasText: "Layer coverage in this style" }).waitFor({ timeout: 30000 });
+  const buildings3d = await page.locator("#detail-map").getAttribute("data-buildings3d");
+  assert.ok(["available", "unavailable"].includes(buildings3d), "3D building availability must be reported honestly.");
 
   await firstProviderResponse;
   const initialProviderResponses = providerResponses.filter((item) => item.status >= 200 && item.status < 300);
@@ -73,6 +76,7 @@ try {
   assert.ok(providerResponses.some((item) => item.status >= 200 && item.status < 300), "At least one live OpenFreeMap response must succeed.");
   console.log("Live WorldTrace map smoke passed: real OpenFreeMap styles/tiles, Cincinnati navigation, and the production CSP.");
   console.log("Successful OpenFreeMap responses: " + providerResponses.filter((item) => item.status >= 200 && item.status < 300).length);
+  console.log("3D building source availability: " + buildings3d);
 } finally {
   await browser.close();
   await new Promise((resolveClose) => server.close(resolveClose));
