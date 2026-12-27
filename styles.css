@@ -165,3 +165,6 @@ button{touch-action:manipulation}
  .detail-map-toolbar{top:54px;left:8px;width:min(340px,calc(100% - 16px));max-height:calc(100% - 100px);padding:9px}
  .map-layer-toggles{grid-template-columns:1fr 1fr}
 }
+
+.map-layer-availability{font-size:10px;line-height:1.45;color:var(--muted);padding:7px 0;border-top:1px solid var(--line)}
+.map-layer-toggles input:disabled{opacity:.45;cursor:not-allowed}
