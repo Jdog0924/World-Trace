@@ -68,30 +68,41 @@
   }
 
   function add3DBuildings() {
-    if (!map || !styleReady || !map.getSource("openmaptiles")) return;
+    if (!map || !styleReady) return;
+    const toggle3d = $("map-3d-buildings");
     if (map.getLayer("worldtrace-3d-buildings")) map.removeLayer("worldtrace-3d-buildings");
     const styleLayers = map.getStyle().layers || [];
-    const building = styleLayers.find((layer) => (layer["source-layer"] || "") === "building" && layer.source === "openmaptiles");
+    const building = map.getSource("openmaptiles")
+      ? styleLayers.find((layer) => (layer["source-layer"] || "") === "building" && layer.source === "openmaptiles")
+      : null;
     if (!building) {
-      setStatus("This basemap does not expose building-height data at this zoom. Standard building footprints remain available.", "notice");
+      mapHost.dataset.buildings3d = "unavailable";
+      toggle3d.disabled = true;
       return;
     }
     const before = styleLayers.find((layer) => layer.type === "symbol")?.id;
-    map.addLayer({
-      id: "worldtrace-3d-buildings",
-      source: "openmaptiles",
-      "source-layer": "building",
-      type: "fill-extrusion",
-      minzoom: 14,
-      filter: ["!=", ["get", "hide_3d"], true],
-      paint: {
-        "fill-extrusion-color": "#8da8a7",
-        "fill-extrusion-height": ["interpolate", ["linear"], ["zoom"], 14, 0, 16, ["coalesce", ["get", "render_height"], ["get", "height"], 0]],
-        "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], ["get", "min_height"], 0],
-        "fill-extrusion-opacity": 0.78
-      }
-    }, before);
-    map.setLayoutProperty("worldtrace-3d-buildings", "visibility", $("map-3d-buildings").checked ? "visible" : "none");
+    try {
+      map.addLayer({
+        id: "worldtrace-3d-buildings",
+        source: "openmaptiles",
+        "source-layer": "building",
+        type: "fill-extrusion",
+        minzoom: 14,
+        filter: ["!=", ["get", "hide_3d"], true],
+        paint: {
+          "fill-extrusion-color": "#8da8a7",
+          "fill-extrusion-height": ["interpolate", ["linear"], ["zoom"], 14, 0, 16, ["coalesce", ["get", "render_height"], ["get", "height"], 0]],
+          "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], ["get", "min_height"], 0],
+          "fill-extrusion-opacity": 0.78
+        }
+      }, before);
+      mapHost.dataset.buildings3d = "available";
+      toggle3d.disabled = false;
+      map.setLayoutProperty("worldtrace-3d-buildings", "visibility", toggle3d.checked ? "visible" : "none");
+    } catch {
+      mapHost.dataset.buildings3d = "unavailable";
+      toggle3d.disabled = true;
+    }
   }
 
   function syncOsmCableLayer() {
@@ -127,9 +138,16 @@
 
   function restoreLayers() {
     styleReady = true;
-    ["roads", "rail", "buildings", "water", "green"].forEach((key) => applyLayer(key, $("map-layer-" + key).checked));
+    const groups = ["roads", "rail", "buildings", "water", "green"];
+    const counts = Object.fromEntries(groups.map((key) => [key, applyLayer(key, $("map-layer-" + key).checked)]));
     add3DBuildings();
     syncOsmCableLayer();
+    const available = Object.entries(counts).filter(([, count]) => count > 0).map(([key, count]) => key + " " + count);
+    const unavailable = Object.entries(counts).filter(([, count]) => count === 0).map(([key]) => key);
+    $("map-layer-availability").textContent = "Layer coverage in this style: " +
+      (available.length ? available.join(", ") : "no matching optional layers found") +
+      (unavailable.length ? ". Not exposed: " + unavailable.join(", ") : "") +
+      (mapHost.dataset.buildings3d === "available" ? ". 3D building heights available." : ". 3D building heights unavailable in this style.");
     setStatus(
       "Vector map ready. Street and building detail loads as you zoom." +
       (osmCableLines.length ? " " + osmCableLines.length + " community-mapped cable routes are available." : " Load mapped cable routes to add sourced submarine lines.") +
