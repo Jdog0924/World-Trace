@@ -174,8 +174,8 @@
         $("map-coordinates").textContent = center.lat.toFixed(4) + "°, " + center.lng.toFixed(4) + "° · zoom " + map.getZoom().toFixed(1);
       });
       await new Promise((resolve, reject) => {
-        const timeout = setTimeout(() => reject(new Error("Map initialization timed out after 30 seconds.")), 30000);
-        map.once("load", () => {
+        const timeout = setTimeout(() => reject(new Error("Map style did not become ready within 15 seconds.")), 15000);
+        map.once("style.load", () => {
           clearTimeout(timeout);
           resolve();
         });
