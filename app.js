@@ -164,7 +164,7 @@ async function loadOSMCables(){
   const payload=await response.json();
   if(!payload||!Array.isArray(payload.elements))throw new Error("The OpenStreetMap response did not contain a valid element list.");
   const lines=payload.elements.filter(e=>e.type==="way"&&Array.isArray(e.geometry)&&e.geometry.length>=2).slice(0,2500).map(e=>({id:"osm-"+e.id,name:(e.tags&&(e.tags.name||e.tags.ref))||("OpenStreetMap way "+e.id),operator:e.tags&&e.tags.operator||"",geometry:e.geometry.filter(p=>Number.isFinite(p.lon)&&Number.isFinite(p.lat)&&p.lon>=-180&&p.lon<=180&&p.lat>=-90&&p.lat<=90).map(p=>[p.lon,p.lat])})).filter(f=>f.geometry.length>=2);
-  state.osmCables=lines;
+  state.osmCables=lines;window.dispatchEvent(new CustomEvent("worldtrace:osm-cables-loaded",{detail:{lines}}));
   $("count-osm-cables").textContent=String(lines.length);
   if(statusEl)statusEl.textContent=lines.length+" mapped line features loaded. OpenStreetMap coverage is incomplete; these are community-mapped features, not a complete or authoritative cable inventory.";
   draw();status();
