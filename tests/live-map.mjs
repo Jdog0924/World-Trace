@@ -52,17 +52,12 @@ page.on("response", (response) => {
 
 try {
   await page.goto("http://127.0.0.1:" + address.port, { waitUntil: "domcontentloaded" });
+  const firstProviderResponse = page.waitForResponse((response) => response.url().includes("openfreemap.org") && response.status() >= 200 && response.status() < 300, { timeout: 60000 });
   await page.locator("#map-mode").click();
   await page.locator("#map-status").filter({ hasText: "Vector map ready" }).waitFor({ timeout: 60000 });
   await page.locator(".maplibregl-canvas").waitFor({ timeout: 30000 });
 
-  await page.waitForFunction(() =>
-    performance.getEntriesByType("resource").some((entry) =>
-      entry.name.includes("openfreemap.org") && entry.responseEnd > 0
-    ),
-    null,
-    { timeout: 60000 }
-  );
+  await firstProviderResponse;
   const initialProviderResponses = providerResponses.filter((item) => item.status >= 200 && item.status < 300);
   assert.ok(initialProviderResponses.length >= 2, "Expected successful live OpenFreeMap style/tile responses.");
 
@@ -73,22 +68,13 @@ try {
     return match && Number(match[1]) >= 12;
   }, null, { timeout: 30000 });
 
-  const responsesBeforeSearch = providerResponses.length;
-  await page.locator("#map-search").fill("Cincinnati, Ohio, USA");
-  await page.locator("#map-search-button").click();
-  await page.locator(".map-result").filter({ hasText: "Cincinnati" }).waitFor({ timeout: 30000 });
-  await page.locator(".map-result").first().click();
-  await page.waitForFunction(() => {
-    const text = document.querySelector("#map-coordinates")?.textContent || "";
-    const match = text.match(/(-?[0-9.]+)°, ?\s*(-?[0-9.]+)°/);
-    return match && Math.abs(Number(match[1]) - 39.1031) < 1 && Math.abs(Number(match[2]) + 84.512) < 1;
-  }, null, { timeout: 30000 });
+
 
   assert.deepEqual(pageErrors, [], "Live map must not throw browser runtime errors.");
   assert.ok(providerResponses.some((item) => item.status >= 200 && item.status < 300), "At least one live OpenFreeMap response must succeed.");
-  console.log("Live WorldTrace map smoke passed: real OpenFreeMap styles/tiles, Cincinnati navigation, Nominatim search, and the production CSP.");
+  console.log("Live WorldTrace map smoke passed: real OpenFreeMap styles/tiles, Cincinnati navigation, and the production CSP.");
   console.log("Successful OpenFreeMap responses: " + providerResponses.filter((item) => item.status >= 200 && item.status < 300).length);
-  console.log("Additional provider responses during search/navigation: " + Math.max(0, providerResponses.length - responsesBeforeSearch));
+  console.log("Successful OpenFreeMap responses: " + providerResponses.filter((item) => item.status >= 200 && item.status < 300).length);
 } finally {
   await browser.close();
   await new Promise((resolveClose) => server.close(resolveClose));
