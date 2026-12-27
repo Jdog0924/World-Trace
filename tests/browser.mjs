@@ -96,7 +96,8 @@ await page.route("https://nominatim.openstreetmap.org/search**", async (route) =
     body: JSON.stringify([{ name: "Cincinnati", display_name: "Cincinnati, Hamilton County, Ohio, United States", lon: "-84.5120", lat: "39.1031" }])
   });
 });
-\nawait page.route("https://api.worldbank.org/**", async (route) => {
+
+await page.route("https://api.worldbank.org/**", async (route) => {
   worldBankRequests++;
   const url = new URL(route.request().url());
   if (url.pathname.endsWith("/country")) {
