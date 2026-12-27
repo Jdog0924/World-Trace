@@ -14,8 +14,27 @@
 <div class="panel-head"><h2>Global view</h2><span class="panel-meta" id="view-status" aria-live="polite">8 city references · land outlines loading</span></div>
 <div class="globe-stage">
 <canvas id="globe" width="900" height="900" role="img" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown + -" aria-label="Interactive globe. Drag or use arrow keys to rotate, plus and minus to zoom, and select a point for details."></canvas>
+<div id="detail-map" class="detail-map" aria-label="Detailed interactive world map"></div>
 <div class="globe-hint">Drag or use arrow keys to rotate · Scroll or use + / − to zoom</div>
-<div class="globe-controls" aria-label="Globe controls"><button class="icon-button" id="zoom-out" type="button" aria-label="Zoom out">−</button><button class="icon-button" id="zoom-in" type="button" aria-label="Zoom in">+</button><button class="control-button" id="reset-view" type="button">Reset view</button><button class="control-button" id="copy-view" type="button">Copy view link</button></div>
+<div class="globe-controls" aria-label="Globe controls"><button class="icon-button" id="zoom-out" type="button" aria-label="Zoom out">−</button><button class="icon-button" id="zoom-in" type="button" aria-label="Zoom in">+</button><button class="control-button" id="reset-view" type="button">Reset globe</button><button class="control-button" id="copy-view" type="button">Copy view link</button><button class="control-button map-mode-button" id="map-mode" type="button" aria-pressed="false">Explore detailed map</button></div>
+<div class="detail-map-toolbar" aria-label="Detailed map tools">
+  <div class="map-search-row"><label class="visually-hidden" for="map-search">Search worldwide places</label><input id="map-search" type="search" placeholder="Search any city, street, landmark or address"><button class="control-button" id="map-search-button" type="button">Search</button></div>
+  <button class="control-button" id="map-cincinnati" type="button">Fly to Cincinnati</button>
+  <button class="control-button" id="map-home" type="button">Global view</button>
+  <button class="control-button" id="map-exit" type="button">Close map</button>
+  <label class="map-style-label">Style <select id="map-style"><option value="dark">Dark atlas</option><option value="liberty">Street atlas</option><option value="bright">Bright</option></select></label>
+  <div class="map-layer-toggles">
+    <label><input id="map-layer-roads" type="checkbox" checked> Roads</label>
+    <label><input id="map-layer-rail" type="checkbox" checked> Rail</label>
+    <label><input id="map-layer-buildings" type="checkbox" checked> Buildings</label>
+    <label><input id="map-3d-buildings" type="checkbox" checked> 3D buildings (where mapped)</label>
+    <label><input id="map-layer-water" type="checkbox" checked> Waterways</label>
+    <label><input id="map-layer-green" type="checkbox" checked> Parks & green space</label>
+  </div>
+  <div id="map-search-results" class="map-search-results" aria-live="polite"></div>
+  <div id="map-status" class="map-status" role="status" aria-live="polite">Detailed vector map loads only when you open it. Map data © OpenStreetMap contributors.</div>
+  <div id="map-coordinates" class="map-coordinates">Global view</div>
+</div>
 </div>
 <div class="globe-legend"><span><i class="legend-dot"></i>City reference point</span><span><i class="legend-line"></i>Coordinate grid</span><span id="land-status"><i class="legend-land"></i>Land outline loading</span><span><i class="legend-line"></i>Imported route geometry</span><span>Not a live network map</span></div>
 </div>
@@ -81,5 +100,6 @@
 
 
 <script src="/app.js" defer></script>
+<script src="/map-explorer.js" defer></script>
 </body>
 </html>
