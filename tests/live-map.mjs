@@ -69,11 +69,9 @@ try {
   }, null, { timeout: 30000 });
 
 
-
   assert.deepEqual(pageErrors, [], "Live map must not throw browser runtime errors.");
   assert.ok(providerResponses.some((item) => item.status >= 200 && item.status < 300), "At least one live OpenFreeMap response must succeed.");
   console.log("Live WorldTrace map smoke passed: real OpenFreeMap styles/tiles, Cincinnati navigation, and the production CSP.");
-  console.log("Successful OpenFreeMap responses: " + providerResponses.filter((item) => item.status >= 200 && item.status < 300).length);
   console.log("Successful OpenFreeMap responses: " + providerResponses.filter((item) => item.status >= 200 && item.status < 300).length);
 } finally {
   await browser.close();
