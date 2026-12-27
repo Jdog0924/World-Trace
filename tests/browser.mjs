@@ -60,7 +60,7 @@ await page.route("https://unpkg.com/maplibre-gl@6.23.0/dist/maplibre-gl.mjs", as
         this.zoom = 1.35;
         this.pitch = 0;
         this.bearing = 0;
-        setTimeout(() => { this.emit("style.load"); this.emit("load"); }, 0);
+        setTimeout(() => { this.emit("style.load"); }, 0);
       }
       on(name, fn) { (this.handlers[name] ||= []).push(fn); return this; }
       once(name, fn) { const wrapped = (...args) => { this.off(name, wrapped); fn(...args); }; return this.on(name, wrapped); }
