@@ -32,3 +32,5 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run browser interaction tests
         run: node tests/browser.mjs
+      - name: Verify live map provider, tiles, search, and production CSP
+        run: node tests/live-map.mjs
