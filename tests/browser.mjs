@@ -133,7 +133,8 @@ await page.route("https://www.pch.net/api/ixp/directory/Active", async (route) =
   await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([
     { id: "1", name: "Test Internet Exchange", cit: "Cincinnati", ctry: "United States", lat: "39.1031", lon: "-84.5120", stat: "Active", prts: "12", updt: "2026-12-27", url: "https://example.org" },
     { id: "2", name: "Invalid coordinate", cit: "Nowhere", ctry: "Test", lat: "91", lon: "0", stat: "Active", prts: "0", updt: "0000-00-00" },
-    { id: "3", name: "Inactive exchange", cit: "Nowhere", ctry: "Test", lat: "10", lon: "10", stat: "Defunct", prts: "0", updt: "0000-00-00" }
+    { id: "3", name: "Inactive exchange", cit: "Nowhere", ctry: "Test", lat: "10", lon: "10", stat: "Defunct", prts: "0", updt: "0000-00-00" },
+    { id: "4", name: "Missing coordinates", cit: "Nowhere", ctry: "Test", lat: null, lon: null, stat: "Active", prts: null, updt: "0000-00-00" }
   ]) });
 });
 
