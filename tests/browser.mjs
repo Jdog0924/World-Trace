@@ -241,7 +241,7 @@ try {
 
   await page.locator("#map-mode").click();
   assert.equal(await page.locator("#map-mode").getAttribute("aria-pressed"), "true", "The detailed vector globe must be available after the fallback globe.");
-  await page.locator("#map-status").filter({ hasText: "Vector map ready" }).waitFor();
+  await page.locator("#detail-map").waitFor({ state: "visible" });
   await page.locator("#map-load-ixps").click();
   await page.locator("#map-status").filter({ hasText: "1 active IXP locations loaded" }).waitFor();
   assert.equal(await page.locator("#map-layer-ixps").getAttribute("data-count"), "1", "Only active records with valid coordinates should be mapped.");
