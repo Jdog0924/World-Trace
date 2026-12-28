@@ -31,7 +31,7 @@ assert.match(js, /2\*1024\*1024/);
 assert.match(js, /12000/);
 assert.match(js, /features.length>300/);
 assert.doesNotMatch(js, /XMLHttpRequest|WebSocket|\beval\s*\(/);
-assert.doesNotMatch(js, /fetch\(["']https?:\/\/(?!api\.worldbank\.org|overpass-api\.de)/, "Only approved public data hosts may be fetched.");
+assert.doesNotMatch(js, /fetch\(["']https?:\/\/(?!api\.worldbank\.org|overpass-api\.de|www\.pch\.net)/, "Only approved public data hosts may be fetched.");
 
 for (const id of ["import-file","import-source","import-license","copy-coordinates","copy-view"]) {
   assert.match(html, new RegExp('id="' + id + '"'));
@@ -46,12 +46,13 @@ assert.equal(land.source, "Natural Earth 1:110m land polygons");
 assert.ok(Array.isArray(land.rings) && land.rings.length > 0);
 assert.match(JSON.stringify(vercel), /Content-Security-Policy/);
 assert.match(JSON.stringify(vercel), /overpass-api\.de/);
-assert.match(JSON.stringify(vercel), /www\\.pch\\.net/);
+assert.match(JSON.stringify(vercel), /www\.pch\.net/);
 const contentSecurityPolicy = vercel.headers.find((header) => header.source === "/(.*)").headers.find((header) => header.key === "Content-Security-Policy").value;
 assert.doesNotMatch(contentSecurityPolicy.match(/script-src[^;]*/)?.[0] || "", /unsafe-inline/, "Inline scripts must remain blocked.");
 assert.doesNotMatch(contentSecurityPolicy.match(/style-src[^;]*/)?.[0] || "", /unsafe-inline/, "Inline stylesheets must remain blocked.");
 assert.match(contentSecurityPolicy, /style-src-attr 'unsafe-inline'/, "MapLibre needs inline style attributes for its WebGL canvas.");
 assert.match(JSON.stringify(vercel), /connect-src 'self' https:\/\/api\.worldbank\.org https:\/\/overpass-api\.de/);
+assert.match(contentSecurityPolicy, /https:\/\/www\.pch\.net/);
 
 const privacy = await readFile(new URL("privacy.html", root), "utf8");
 const storageNotice = await readFile(new URL("cookie-policy.html", root), "utf8");
@@ -97,8 +98,8 @@ assert.match(mapExplorer, /worldtrace-3d-buildings/);
 assert.match(mapExplorer, /worldtrace-osm-cables/);
 assert.match(mapExplorer, /worldtrace:osm-cables-loaded/);
 assert.match(mapExplorer, /worldtrace-pch-ixps/);
-assert.match(mapExplorer, /www\\.pch\\.net/);
-assert.match(mapExplorer, /openDetailedMap\\(\\);/);
+assert.match(mapExplorer, /www\.pch\.net/);
+assert.match(mapExplorer, /openDetailedMap\(\);/);
 assert.match(html, /class="globe-stage detailed-map-active"/);
 assert.match(html, /id="map-load-ixps"/);
 assert.match(html, /id="map-layer-ixps"/);
