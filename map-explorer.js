@@ -177,12 +177,17 @@
       const records = await response.json();
       if (!Array.isArray(records)) throw new Error("PCH returned an unexpected directory format.");
       pchIxps = records.slice(0, 5000).flatMap((record) => {
-        const lat = Number(record?.lat), lon = Number(record?.lon);
+        const latRaw = record?.lat, lonRaw = record?.lon;
+        if (latRaw === null || latRaw === undefined || lonRaw === null || lonRaw === undefined ||
+            String(latRaw).trim() === "" || String(lonRaw).trim() === "") return [];
+        const lat = Number(latRaw), lon = Number(lonRaw);
         const name = typeof record?.name === "string" ? record.name.trim().slice(0, 140) : "";
         if (!name || !Number.isFinite(lat) || !Number.isFinite(lon) ||
             lat < -90 || lat > 90 || lon < -180 || lon > 180 ||
             String(record?.stat || "").toLowerCase() !== "active") return [];
-        const participants = Number(record?.prts);
+        const participantRaw = record?.prts;
+        const participants = participantRaw === null || participantRaw === undefined || String(participantRaw).trim() === ""
+          ? null : Number(participantRaw);
         const updated = /^\d{4}-\d{2}-\d{2}$/.test(String(record?.updt || "")) && record.updt !== "0000-00-00" ? record.updt : "";
         return [{
           type: "Feature",
