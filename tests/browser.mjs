@@ -158,6 +158,7 @@ try {
   assert.equal(await page.locator(".brand-name").textContent(), "WORLD TRACE");
   assert.equal(await page.locator(".brand-sub").textContent(), "GLOBAL CONNECTIVITY ATLAS");
   assert.equal(await page.locator("#map-mode").getAttribute("aria-pressed"), "true", "The detailed atlas should open first.");
+  await page.locator("#map-status").filter({ hasText: "Vector map ready" }).waitFor();
   await page.locator("#map-mode").click();
   assert.equal(await page.locator("#map-mode").getAttribute("aria-pressed"), "false", "The original globe should remain available as a fallback.");
   const globeSize = await page.locator("#globe").evaluate((canvas) => {
