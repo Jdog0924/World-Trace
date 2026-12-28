@@ -156,6 +156,9 @@ try {
   await page.goto("http://127.0.0.1:" + address.port, { waitUntil: "networkidle" });
   assert.equal(await page.locator(".brand-name").textContent(), "WORLD TRACE");
   assert.equal(await page.locator(".brand-sub").textContent(), "GLOBAL CONNECTIVITY ATLAS");
+  assert.equal(await page.locator("#map-mode").getAttribute("aria-pressed"), "true", "The detailed atlas should open first.");
+  await page.locator("#map-mode").click();
+  assert.equal(await page.locator("#map-mode").getAttribute("aria-pressed"), "false", "The original globe should remain available as a fallback.");
   const globeSize = await page.locator("#globe").evaluate((canvas) => {
     const rect = canvas.getBoundingClientRect();
     return { width: rect.width, height: rect.height };
@@ -234,7 +237,8 @@ try {
   await page.locator("#import-summary").filter({ hasText: "No user dataset imported" }).waitFor();
 
 
-  assert.equal(await page.locator("#map-mode").getAttribute("aria-pressed"), "true", "The detailed vector globe must be the default atlas view.");
+  await page.locator("#map-mode").click();
+  assert.equal(await page.locator("#map-mode").getAttribute("aria-pressed"), "true", "The detailed vector globe must be available after the fallback globe.");
   await page.locator("#map-status").filter({ hasText: "Vector map ready" }).waitFor();
   await page.locator("#map-load-ixps").click();
   await page.locator("#map-status").filter({ hasText: "1 active IXP locations loaded" }).waitFor();
