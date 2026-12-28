@@ -19,6 +19,7 @@
   let styleReady = false;
   let lastSearchAt = 0;
   let osmCableLines = [];
+  let pchIxps = [];
 
   function setStatus(message, state = "") {
     status.textContent = message;
@@ -29,7 +30,7 @@
     active = true;
     stage.classList.add("detailed-map-active");
     toggle.setAttribute("aria-pressed", "true");
-    toggle.textContent = "Return to globe";
+    toggle.textContent = "Classic globe";
     if (map) requestAnimationFrame(() => map.resize());
   }
 
@@ -37,7 +38,7 @@
     active = false;
     stage.classList.remove("detailed-map-active");
     toggle.setAttribute("aria-pressed", "false");
-    toggle.textContent = "Explore detailed map";
+    toggle.textContent = "Return to atlas";
   }
 
   function matchingLayers(group) {
@@ -136,6 +137,89 @@
     map.setLayoutProperty(layerId, "visibility", $("map-layer-cables").checked ? "visible" : "none");
   }
 
+
+  function syncPchIxps() {
+    if (!map || !styleReady) return;
+    const sourceId = "worldtrace-pch-ixps";
+    const layerId = "worldtrace-pch-ixps";
+    if (map.getLayer(layerId)) map.removeLayer(layerId);
+    if (map.getSource(sourceId)) map.removeSource(sourceId);
+    if (!pchIxps.length) { $("map-layer-ixps").dataset.count = "0"; return; }
+    map.addSource(sourceId, { type: "geojson", data: { type: "FeatureCollection", features: pchIxps } });
+    const firstSymbol = (map.getStyle().layers || []).find((layer) => layer.type === "symbol")?.id;
+    map.addLayer({
+      id: layerId, type: "circle", source: sourceId,
+      paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 1, 2.5, 5, 5, 10, 7],
+        "circle-color": "#f1bd70", "circle-stroke-color": "#17242a",
+        "circle-stroke-width": 1.4, "circle-opacity": 0.94
+      }
+    }, firstSymbol);
+    $("map-layer-ixps").dataset.count = String(pchIxps.length);
+    map.setLayoutProperty(layerId, "visibility", $("map-layer-ixps").checked ? "visible" : "none");
+  }
+
+  async function loadPchIxps() {
+    const button = $("map-load-ixps");
+    if (button.disabled) return;
+    if (pchIxps.length) {
+      syncPchIxps();
+      setStatus(pchIxps.length + " active IXP locations are already loaded. Source: Packet Clearing House.", "success");
+      return;
+    }
+    button.disabled = true;
+    setStatus("Loading the active Internet exchange directory from Packet Clearing House…");
+    try {
+      const response = await fetch("https://www.pch.net/api/ixp/directory/Active", {
+        headers: { "Accept": "application/json" }, credentials: "omit", signal: AbortSignal.timeout(20000)
+      });
+      if (!response.ok) throw new Error("PCH directory returned HTTP " + response.status);
+      const records = await response.json();
+      if (!Array.isArray(records)) throw new Error("PCH returned an unexpected directory format.");
+      pchIxps = records.slice(0, 5000).flatMap((record) => {
+        const lat = Number(record?.lat), lon = Number(record?.lon);
+        const name = typeof record?.name === "string" ? record.name.trim().slice(0, 140) : "";
+        if (!name || !Number.isFinite(lat) || !Number.isFinite(lon) ||
+            lat < -90 || lat > 90 || lon < -180 || lon > 180 ||
+            String(record?.stat || "").toLowerCase() !== "active") return [];
+        const participants = Number(record?.prts);
+        const updated = /^\d{4}-\d{2}-\d{2}$/.test(String(record?.updt || "")) && record.updt !== "0000-00-00" ? record.updt : "";
+        return [{
+          type: "Feature",
+          properties: {
+            name, city: typeof record.cit === "string" ? record.cit.slice(0, 100) : "",
+            country: typeof record.ctry === "string" ? record.ctry.slice(0, 100) : "",
+            participants: Number.isFinite(participants) && participants >= 0 ? participants : null,
+            updated, url: typeof record.url === "string" && /^https?:\/\//i.test(record.url) ? record.url.slice(0, 500) : ""
+          },
+          geometry: { type: "Point", coordinates: [lon, lat] }
+        }];
+      });
+      if (!pchIxps.length) throw new Error("No valid active exchange locations were returned.");
+      syncPchIxps();
+      setStatus(pchIxps.length + " active IXP locations loaded from Packet Clearing House. Coordinates are provider-reported and may be approximate. No traffic is shown.", "success");
+    } catch (error) {
+      pchIxps = [];
+      setStatus("Internet exchange data could not be loaded: " + (error?.message || "unknown error"), "error");
+    } finally { button.disabled = false; }
+  }
+
+  function showIxpPopup(event) {
+    if (!map || !map.getLayer("worldtrace-pch-ixps")) return;
+    const feature = map.queryRenderedFeatures(event.point, { layers: ["worldtrace-pch-ixps"] })[0];
+    if (!feature) return;
+    const p = feature.properties || {};
+    const content = document.createElement("div");
+    const title = document.createElement("strong"); title.textContent = p.name || "Internet exchange";
+    const location = document.createElement("p"); location.textContent = [p.city, p.country].filter(Boolean).join(", ") || "Location not specified";
+    const detail = document.createElement("p");
+    detail.textContent = (p.participants !== null && p.participants !== "" ? p.participants + " reported participants" : "Participant count unavailable") +
+      (p.updated ? " · directory updated " + p.updated : " · provider update date unavailable");
+    content.append(title, location, detail);
+    if (p.url) { const link = document.createElement("a"); link.href = p.url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "Exchange website"; content.append(link); }
+    new maplibre.Popup({ closeButton: true, maxWidth: "280px" }).setLngLat(feature.geometry.coordinates).setDOMContent(content).addTo(map);
+  }
+
   function restoreLayers() {
     styleReady = true;
     mapHost.dataset.style = $("map-style").value;
@@ -143,6 +227,8 @@
     const counts = Object.fromEntries(groups.map((key) => [key, applyLayer(key, $("map-layer-" + key).checked)]));
     add3DBuildings();
     syncOsmCableLayer();
+    syncPchIxps();
+    if (typeof map.setFog === "function") { try { map.setFog({ color: "#dce9e7", "high-color": "#254d62", "space-color": "#071018", "horizon-blend": 0.12 }); } catch {} }
     const available = Object.entries(counts).filter(([, count]) => count > 0).map(([key, count]) => key + " " + count);
     const unavailable = Object.entries(counts).filter(([, count]) => count === 0).map(([key]) => key);
     $("map-layer-availability").textContent = "Layer coverage in this style: " +
@@ -184,6 +270,7 @@
       });
       map.addControl(new maplibre.NavigationControl({ visualizePitch: true }), "top-right");
       map.addControl(new maplibre.ScaleControl({ maxWidth: 120, unit: "metric" }), "bottom-left");
+      map.on("click", showIxpPopup);
       map.on("style.load", restoreLayers);
       map.on("error", (event) => {
         if (event?.error) setStatus("A map tile or style could not load. Check your connection and try again.", "error");
@@ -287,6 +374,11 @@
     }
   });
 
+  $("map-load-ixps").addEventListener("click", loadPchIxps);
+  $("map-layer-ixps").addEventListener("change", (event) => {
+    if (map && map.getLayer("worldtrace-pch-ixps")) map.setLayoutProperty("worldtrace-pch-ixps", "visibility", event.target.checked ? "visible" : "none");
+  });
+
   $("map-load-cables").addEventListener("click", () => {
     if (osmCableLines.length) {
       syncOsmCableLayer();
@@ -338,4 +430,6 @@
     if (map && map.getLayer("worldtrace-3d-buildings")) map.setLayoutProperty("worldtrace-3d-buildings", "visibility", event.target.checked ? "visible" : "none");
   });
   $("map-exit").addEventListener("click", showGlobe);
+  // The detailed vector globe is the primary atlas. Keep the original canvas globe as a fallback.
+  openDetailedMap();
 })();
