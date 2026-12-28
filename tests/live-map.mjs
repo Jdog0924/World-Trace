@@ -12,7 +12,7 @@ const contentTypes = {
   ".svg": "image/svg+xml",
   ".json": "application/json; charset=utf-8"
 };
-const csp = "default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://*.openfreemap.org https://*.openfreemap.com; font-src 'self' https://*.openfreemap.org https://*.openfreemap.com; connect-src 'self' https://api.worldbank.org https://overpass-api.de https://*.openfreemap.org https://*.openfreemap.com https://nominatim.openstreetmap.org; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
+const csp = "default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: https://*.openfreemap.org https://*.openfreemap.com; font-src 'self' https://*.openfreemap.org https://*.openfreemap.com; connect-src 'self' https://api.worldbank.org https://overpass-api.de https://www.pch.net https://*.openfreemap.org https://*.openfreemap.com https://nominatim.openstreetmap.org; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
 
 const server = createServer(async (req, res) => {
   try {
@@ -51,9 +51,9 @@ page.on("response", (response) => {
 });
 
 try {
-  await page.goto("http://127.0.0.1:" + address.port, { waitUntil: "domcontentloaded" });
   const firstProviderResponse = page.waitForResponse((response) => response.url().includes("openfreemap.org") && response.status() >= 200 && response.status() < 300, { timeout: 60000 });
-  await page.locator("#map-mode").click();
+  await page.goto("http://127.0.0.1:" + address.port, { waitUntil: "domcontentloaded" });
+  assert.equal(await page.locator("#map-mode").getAttribute("aria-pressed"), "true", "The detailed vector globe must open as the primary atlas.");
   await page.locator("#map-status").filter({ hasText: "Vector map ready" }).waitFor({ timeout: 60000 });
   await page.locator(".maplibregl-canvas").waitFor({ timeout: 30000 });
   await page.locator("#map-layer-availability").filter({ hasText: "Layer coverage in this style" }).waitFor({ timeout: 30000 });
@@ -62,6 +62,12 @@ try {
   assert.ok(["available", "unavailable"].includes(buildings3d), "3D building availability must be reported honestly.");
 
   await firstProviderResponse;
+  await page.locator("#map-load-ixps").click();
+  await page.locator("#map-status").filter({ hasText: "active IXP locations loaded from Packet Clearing House" }).waitFor({ timeout: 60000 });
+  const ixpCount = Number(await page.locator("#map-layer-ixps").getAttribute("data-count"));
+  assert.ok(ixpCount > 0, "The live Packet Clearing House directory should provide valid active IXP coordinates.");
+  await page.locator("#map-layer-ixps").uncheck();
+  await page.locator("#map-layer-ixps").check();
   const initialProviderResponses = providerResponses.filter((item) => item.status >= 200 && item.status < 300);
   assert.ok(initialProviderResponses.length >= 2, "Expected successful live OpenFreeMap style/tile responses.");
 
@@ -88,6 +94,7 @@ try {
   console.log("Live WorldTrace map smoke passed: real OpenFreeMap styles/tiles, Cincinnati navigation, and the production CSP.");
   console.log("Successful OpenFreeMap responses: " + providerResponses.filter((item) => item.status >= 200 && item.status < 300).length);
   console.log("3D building source availability: " + buildings3d);
+  console.log("Live Packet Clearing House IXP locations: " + ixpCount);
 } finally {
   await browser.close();
   await new Promise((resolveClose) => server.close(resolveClose));
