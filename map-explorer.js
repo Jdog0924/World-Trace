@@ -285,11 +285,19 @@
         $("map-coordinates").textContent = center.lat.toFixed(4) + "°, " + center.lng.toFixed(4) + "° · zoom " + map.getZoom().toFixed(1);
       });
       await new Promise((resolve, reject) => {
-        const timeout = setTimeout(() => reject(new Error("Map style did not become ready within 15 seconds.")), 15000);
-        map.once("style.load", () => {
+        let settled = false;
+        const finish = (error) => {
+          if (settled) return;
+          settled = true;
           clearTimeout(timeout);
-          resolve();
-        });
+          if (error) reject(error);
+          else resolve();
+        };
+        const timeout = setTimeout(() => finish(new Error("Map style did not become ready within 15 seconds.")), 15000);
+        map.once("style.load", () => finish());
+        // A fast style (or cached style) can finish before the listener is attached.
+        // Check after registering the listener so neither timing path is missed.
+        if (typeof map.isStyleLoaded === "function" && map.isStyleLoaded()) finish();
       });
       return map;
     } catch (error) {
