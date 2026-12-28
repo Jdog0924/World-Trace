@@ -76,6 +76,8 @@ await page.route("https://unpkg.com/maplibre-gl@6.23.0/dist/maplibre-gl.mjs", as
       addLayer(layer) { this.layers.push(layer); globalThis.__worldTraceMapCalls.push({ type: "addLayer", layer }); }
       setLayoutProperty(id, property, value) { globalThis.__worldTraceMapCalls.push({ type: "setLayoutProperty", id, property, value }); }
       setStyle(style) { this.options.style = style; setTimeout(() => this.emit("style.load"), 0); }
+      setFog(options) { globalThis.__worldTraceMapCalls.push({ type: "setFog", options }); }
+      queryRenderedFeatures() { return []; }
       getCenter() { return this.center; }
       getZoom() { return this.zoom; }
       getPitch() { return this.pitch; }
@@ -89,6 +91,7 @@ await page.route("https://unpkg.com/maplibre-gl@6.23.0/dist/maplibre-gl.mjs", as
     export class Map extends FakeMap {}
     export class NavigationControl {}
     export class ScaleControl {}
+    export class Popup { setLngLat() { return this; } setDOMContent() { return this; } addTo() { return this; } }
   `;
   await route.fulfill({ status: 200, contentType: "application/javascript", headers: { "access-control-allow-origin": "*" }, body: mock });
 });
@@ -126,6 +129,14 @@ await page.route("https://api.worldbank.org/**", async (route) => {
     body: JSON.stringify([{}, [{ countryiso3code: "USA", value: 123, date: "2024" }]])
   });
 });
+await page.route("https://www.pch.net/api/ixp/directory/Active", async (route) => {
+  await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify([
+    { id: "1", name: "Test Internet Exchange", cit: "Cincinnati", ctry: "United States", lat: "39.1031", lon: "-84.5120", stat: "Active", prts: "12", updt: "2026-12-27", url: "https://example.org" },
+    { id: "2", name: "Invalid coordinate", cit: "Nowhere", ctry: "Test", lat: "91", lon: "0", stat: "Active", prts: "0", updt: "0000-00-00" },
+    { id: "3", name: "Inactive exchange", cit: "Nowhere", ctry: "Test", lat: "10", lon: "10", stat: "Defunct", prts: "0", updt: "0000-00-00" }
+  ]) });
+});
+
 await page.route("https://overpass-api.de/api/interpreter", async (route) => {
   await route.fulfill({
     status: 200,
@@ -223,8 +234,13 @@ try {
   await page.locator("#import-summary").filter({ hasText: "No user dataset imported" }).waitFor();
 
 
-  await page.locator("#map-mode").click();
+  assert.equal(await page.locator("#map-mode").getAttribute("aria-pressed"), "true", "The detailed vector globe must be the default atlas view.");
   await page.locator("#map-status").filter({ hasText: "Vector map ready" }).waitFor();
+  await page.locator("#map-load-ixps").click();
+  await page.locator("#map-status").filter({ hasText: "1 active IXP locations loaded" }).waitFor();
+  assert.equal(await page.locator("#map-layer-ixps").getAttribute("data-count"), "1", "Only active records with valid coordinates should be mapped.");
+  await page.locator("#map-layer-ixps").uncheck();
+  await page.waitForFunction(() => globalThis.__worldTraceMapCalls?.some((call) => call.type === "setLayoutProperty" && call.id === "worldtrace-pch-ixps" && call.value === "none"));
   await page.locator("#map-layer-availability").filter({ hasText: "Layer coverage in this style" }).waitFor();
   assert.equal(await page.locator("#detail-map").getAttribute("data-buildings3d"), "available", "The test style exposes the expected 3D building source layer.");
   await page.waitForFunction(() => globalThis.__worldTraceMapCalls?.some((call) => call.type === "addLayer" && call.layer.id === "worldtrace-osm-cables"));
@@ -240,6 +256,10 @@ try {
   await page.locator(".map-result").first().click();
   await page.waitForFunction(() => globalThis.__worldTraceMapCalls?.filter((call) => call.type === "flyTo").length >= 2);
   assert.equal(await page.locator("#map-coordinates").textContent(), "Global view", "Map controls should initialize the detailed map without breaking the original globe view.");
+  await page.locator("#map-mode").click();
+  assert.equal(await page.locator("#map-mode").getAttribute("aria-pressed"), "false", "The classic globe remains available as a fallback.");
+  await page.locator("#map-mode").click();
+  assert.equal(await page.locator("#map-mode").getAttribute("aria-pressed"), "true", "The detailed atlas can be reopened.");
   await page.locator("#map-exit").click();
   assert.equal(await page.locator("#map-mode").getAttribute("aria-pressed"), "false");
 
