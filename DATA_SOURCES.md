@@ -113,3 +113,19 @@ The optional detailed map uses OpenFreeMap vector styles and tiles based on Open
 - MapLibre GL JS: https://maplibre.org/maplibre-gl-js/docs/
 
 The detailed map displays provider-supplied map attribution. OpenStreetMap submarine cable geometry is a separate, optional overlay sourced from the Overpass API and remains incomplete community mapping.
+
+
+## Internet exchange point locations (Packet Clearing House)
+
+WorldTrace can load the active IXP directory from the Packet Clearing House public API after the visitor selects the IXP layer:
+
+- Endpoint: https://www.pch.net/api/ixp/directory/Active
+- Dataset publisher: Packet Clearing House (PCH)
+- Fields used: exchange name, city, country, provider-reported latitude and longitude, active status, participant count, last-update date, and website URL.
+- License/terms: Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported (CC BY-NC-SA 3.0), as stated by PCH.
+- Retrieval: live browser request, only after the visitor chooses to load the layer. The returned points remain in memory and are not saved as a bundled or redistributable dataset.
+- Attribution: Packet Clearing House, [IXP dataset and API](https://www.pch.net/ixp/data).
+- Confidence: provider-reported exchange location. Coordinates can represent a general exchange location rather than an individual facility entrance. Records with missing or invalid coordinates and non-active status are omitted.
+- Limitations: this directory is not a complete global inventory. Participant counts are provider-reported directory fields, not live measurements. WorldTrace deliberately does not display PCH traffic fields or imply that the map shows real-time traffic.
+
+The PCH API terms are non-commercial. Do not use this dataset in a commercial deployment without first obtaining permission or replacing it with a dataset whose license permits the intended use.

@@ -14,7 +14,9 @@ WorldTrace is an early-stage public-infrastructure exploration atlas. It combine
 - Optional World Bank country indicators, fetched directly in the browser only after the user selects Load country data.
 - Copy coordinates and shareable view links.
 - Keyboard focus, reduced-motion support, and mobile layout.
-- Optional MapLibre/OpenFreeMap deep-zoom globe with worldwide place search, style selection, roads, rail, buildings, mapped 3D building footprints where available, waterways, green space, and a selectable OpenStreetMap submarine-cable overlay.
+- MapLibre/OpenFreeMap vector globe is the primary view, with worldwide place search, map styles, roads, rail, buildings, mapped 3D building footprints where available, waterways, and green space.
+- Optional OpenStreetMap submarine-cable geometry and Packet Clearing House active IXP locations, each loaded only after a user action.
+- Clickable IXP points show provider-reported name, city, country, participant count, and update date where available. No traffic is presented as live.
 
 ## Data integrity
 
@@ -42,7 +44,7 @@ The privacy, terms, and storage pages are prototype notices, not legal advice. O
 
 ## Current data layers
 
-The globe currently supports city reference points, locally imported GeoJSON infrastructure features, and a World Bank country-indicator explorer. The country layer includes population, population density, age bands, GDP per capita, poverty, life expectancy, health expenditure, and internet use. It loads the latest available observation per country; observation years vary and are displayed in country details.
+The atlas opens on a MapLibre globe with geographic vector detail, and retains the original canvas globe as a fallback. It supports city reference points, locally imported GeoJSON infrastructure features, an optional OpenStreetMap cable layer, an optional Packet Clearing House IXP directory layer, and a World Bank country-indicator explorer. The country layer includes population, population density, age bands, GDP per capita, poverty, life expectancy, health expenditure, and internet use. It loads the latest available observation per country; observation years vary and are displayed in country details.
 
 Country dots are anchored to World Bank country reference coordinates, commonly capital locations. Dot size is a population cue, not a gridded population distribution. The map does not infer cable paths or private network links. An optional OpenStreetMap layer can display community-mapped submarine communication lines, with incomplete coverage clearly labeled and ODbL attribution shown.
 
