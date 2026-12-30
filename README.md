@@ -48,6 +48,4 @@ The atlas opens on a MapLibre globe with geographic vector detail, and retains t
 
 Country dots are anchored to World Bank country reference coordinates, commonly capital locations. Dot size is a population cue, not a gridded population distribution. The map does not infer cable paths or private network links. An optional OpenStreetMap layer can display community-mapped submarine communication lines, with incomplete coverage clearly labeled and ODbL attribution shown.
 
-Religion, race, and ethnicity are included as research categories but are not presented as complete global datasets. Pew's global religious estimates are available for 201 countries and territories for 2010 and 2020, but its downloadable data requires an account and reuse terms must be checked. Race and ethnicity definitions differ substantially between national statistical systems, so any future layer must retain country-specific definitions and source dates.
-
 See [DATA_SOURCES.md](DATA_SOURCES.md) for indicator codes, source links, licensing notes, and data limitations.
