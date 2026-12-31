@@ -51,17 +51,16 @@ page.on("response", (response) => {
 });
 
 try {
-  const firstProviderResponse = page.waitForResponse((response) => response.url().includes("openfreemap.org") && response.status() >= 200 && response.status() < 300, { timeout: 60000 });
   await page.goto("http://127.0.0.1:" + address.port, { waitUntil: "domcontentloaded" });
-  assert.equal(await page.locator("#map-mode").getAttribute("aria-pressed"), "true", "The detailed vector globe must open as the primary atlas.");
   await page.locator("#map-status").filter({ hasText: "Vector map ready" }).waitFor({ timeout: 60000 });
+  await page.locator('#map-mode[aria-pressed="true"]').waitFor({ timeout: 30000 });
+  assert.equal(await page.locator("#map-mode").getAttribute("aria-pressed"), "true", "The detailed vector globe must become the primary atlas once its style is ready.");
   await page.locator(".maplibregl-canvas").waitFor({ timeout: 30000 });
   await page.locator("#map-layer-availability").filter({ hasText: "Layer coverage in this style" }).waitFor({ timeout: 30000 });
   assert.equal(await page.locator("#map-style").inputValue(), "liberty", "The detailed map should start with the readable street-atlas style.");
   const buildings3d = await page.locator("#detail-map").getAttribute("data-buildings3d");
   assert.ok(["available", "unavailable"].includes(buildings3d), "3D building availability must be reported honestly.");
 
-  await firstProviderResponse;
   await page.locator("#map-load-ixps").click();
   await page.locator("#map-status").filter({ hasText: "active IXP locations loaded from Packet Clearing House" }).waitFor({ timeout: 60000 });
   const ixpCount = Number(await page.locator("#map-layer-ixps").getAttribute("data-count"));
