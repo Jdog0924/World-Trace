@@ -172,3 +172,20 @@ button{touch-action:manipulation}
 
 .map-layer-availability{font-size:10px;line-height:1.45;color:var(--muted);padding:7px 0;border-top:1px solid var(--line)}
 .map-layer-toggles input:disabled{opacity:.45;cursor:not-allowed}
+
+
+:root{--accent-2:#edc28a;--shadow:rgba(4,15,20,.35);--dim:#98aaa4}
+body{background:radial-gradient(ellipse at 45% 0%,#1c3035,var(--bg) 65%)}
+.globe-panel{box-shadow:0 14px 36px var(--shadow);border-radius:12px}
+.side-panel,.below-panel{border-radius:12px}
+.intro h1{letter-spacing:-.045em;text-wrap:balance}
+button,select,input{transition:background-color 150ms ease,border-color 150ms ease,transform 150ms ease}
+button:not(:disabled):active{transform:scale(.97)}
+select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.panel-meta{min-width:0;overflow-wrap:anywhere}
+@media(max-width:450px){.topbar{padding-inline:12px}.top-right{flex-wrap:wrap;justify-content:flex-end;gap:4px}.panel-head{height:auto;min-height:54px;padding-block:10px}.panel-head h2{margin:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* Give the loading vector engine measurable dimensions without covering the
+   classic globe; reveal it only after its style is ready. */
+.globe-stage:not(.detailed-map-active) .detail-map{display:block;visibility:hidden;pointer-events:none}
+.globe-stage:not(.detailed-map-active) .detail-map-toolbar{display:none}

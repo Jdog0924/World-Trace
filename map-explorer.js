@@ -312,9 +312,21 @@
   }
 
   async function openDetailedMap() {
-    showMap();
+    toggle.disabled = true;
+    toggle.setAttribute("aria-busy", "true");
+    toggle.textContent = "Loading atlas…";
+    // Leave the locally rendered globe visible until a vector style is ready.
     const ready = await initializeMap();
-    if (ready) requestAnimationFrame(() => ready.resize());
+    if (ready) {
+      showMap();
+      requestAnimationFrame(() => ready.resize());
+    } else {
+      showGlobe();
+      toggle.textContent = "Retry atlas";
+      $("view-status").textContent = "Detailed atlas unavailable · classic globe stays available";
+    }
+    toggle.disabled = false;
+    toggle.removeAttribute("aria-busy");
   }
 
   async function searchPlace() {
@@ -359,7 +371,7 @@
             setStatus("The map is still loading. Please select the place again in a moment.", "notice");
             return;
           }
-          map.flyTo({ center: [lng, lat], zoom: 15, pitch: 48, bearing: 0, duration: 2200, essential: true });
+          map.flyTo({ center: [lng, lat], zoom: 15, pitch: 48, bearing: 0, duration: 2200, essential: false });
           results.replaceChildren();
           setStatus("Showing " + (item.name || item.display_name) + ". Zoom further for available street and building detail.", "success");
         });
@@ -415,7 +427,7 @@
   $("map-cincinnati").addEventListener("click", async () => {
     await openDetailedMap();
     if (map) {
-      map.flyTo({ center: cincinnati, zoom: 12.5, pitch: 52, bearing: -18, duration: 2600, essential: true });
+      map.flyTo({ center: cincinnati, zoom: 12.5, pitch: 52, bearing: -18, duration: 2600, essential: false });
       setStatus("Flying to Cincinnati, Ohio. Continue zooming into Anderson Township and nearby streets.", "success");
     }
   });
